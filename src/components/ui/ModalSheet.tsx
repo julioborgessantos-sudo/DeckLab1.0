@@ -6,6 +6,7 @@ interface ModalSheetProps {
   onClose: () => void;
   title: string;
   subtitle?: string;
+  maxWidthClass?: string;
   children: ReactNode;
 }
 
@@ -14,10 +15,12 @@ export function ModalSheet({
   onClose,
   title,
   subtitle,
+  maxWidthClass = 'md:max-w-lg',
   children,
 }: ModalSheetProps) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const onCloseRef = useRef(onClose);
+  const mouseDownOnBackdropRef = useRef(false);
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -54,12 +57,20 @@ export function ModalSheet({
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-sheet-title"
-      onClick={onClose}
+      onMouseDown={(e) => {
+        mouseDownOnBackdropRef.current = e.target === e.currentTarget;
+      }}
+      onClick={(e) => {
+        if (mouseDownOnBackdropRef.current && e.target === e.currentTarget) {
+          onCloseRef.current();
+        }
+        mouseDownOnBackdropRef.current = false;
+      }}
     >
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="w-full md:max-w-lg bg-white dark:bg-slate-900 rounded-t-2xl md:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl max-h-[90vh] flex flex-col overflow-hidden focus:outline-none"
+        className={`w-full ${maxWidthClass} bg-white dark:bg-slate-900 rounded-t-2xl md:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl max-h-[90vh] flex flex-col overflow-hidden focus:outline-none`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="md:hidden pt-2.5 pb-1 flex justify-center">

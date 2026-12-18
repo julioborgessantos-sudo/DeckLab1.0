@@ -39,6 +39,7 @@ export interface MatchRecord {
   environment: MatchEnvironment;
   turnOrder: TurnOrder;
   notes?: string;
+  battleLog?: string;
 }
 
 export interface MatchupPlan {
@@ -145,6 +146,72 @@ export interface MatchInput {
   environment: MatchEnvironment;
   turnOrder: TurnOrder;
   notes?: string;
+  battleLog?: string;
+}
+
+export type BattleLogActionType =
+  | 'draw'
+  | 'play'
+  | 'evolve'
+  | 'energy'
+  | 'ability'
+  | 'attack'
+  | 'knockout'
+  | 'prize'
+  | 'stadium'
+  | 'retreat'
+  | 'switch'
+  | 'damage_check'
+  | 'win'
+  | 'other';
+
+export interface BattleLogAction {
+  text: string;
+  details: string[];
+  type: BattleLogActionType;
+  actor?: string;
+  damage?: number;
+  prizesTaken?: number;
+}
+
+export interface BattleLogTurn {
+  index: number;
+  label: string;
+  player: string | null;
+  isSetup: boolean;
+  isCheckup: boolean;
+  actions: BattleLogAction[];
+  koCount: number;
+  prizesTaken: number;
+}
+
+export interface BattleLogPlayerStats {
+  name: string;
+  inferredArchetype: string;
+  mainPokemon: string[];
+  cardsSeen: string[];
+  prizesTaken: number;
+  kosScored: number;
+  mulligans: number;
+  turnsPlayed: number;
+  wentFirst: boolean;
+  wonCoinFlip: boolean;
+  revealedHandDraws: number;
+}
+
+export interface ParsedBattleLog {
+  valid: boolean;
+  language: 'pt' | 'en';
+  players: string[];
+  detectedSelfPlayer: string | null;
+  detectedOpponentPlayer: string | null;
+  coinFlipWinner: string | null;
+  firstPlayer: string | null;
+  winner: string | null;
+  winReason: string | null;
+  totalTurns: number;
+  turns: BattleLogTurn[];
+  playerStats: Record<string, BattleLogPlayerStats>;
 }
 
 export interface PrototypeImportData {
@@ -174,4 +241,5 @@ export interface PrototypeImportData {
     notes?: string;
   }>;
 }
+
 

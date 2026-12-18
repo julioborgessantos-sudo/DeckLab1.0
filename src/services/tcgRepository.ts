@@ -53,6 +53,7 @@ interface DbMatchRow {
   environment: MatchEnvironment;
   turn_order: TurnOrder;
   notes: string | null;
+  battle_log?: string | null;
   created_at: string;
 }
 
@@ -87,6 +88,7 @@ function mapMatch(row: DbMatchRow): MatchRecord {
     environment: row.environment,
     turnOrder: row.turn_order ?? null,
     notes: row.notes ?? undefined,
+    battleLog: row.battle_log ?? undefined,
   };
 }
 
@@ -141,6 +143,23 @@ function isMissingTrainingTableError(error: {
   );
 }
 
+function isMissingBattleLogColumnError(error: {
+  code?: string;
+  message?: string;
+} | null): boolean {
+  if (!error) return false;
+  if (error.code === '42703' || error.code === 'PGRST204') {
+    return true;
+  }
+  const msg = (error.message ?? '').toLowerCase();
+  return (
+    msg.includes('battle_log') &&
+    (msg.includes('does not exist') ||
+      msg.includes('schema cache') ||
+      msg.includes('could not find'))
+  );
+}
+
 function translateDbError(error: { code?: string; message?: string }): string {
   if (error.code === '23505') {
     return 'Já existe um registro com esse mesmo nome.';
@@ -168,6 +187,7 @@ export async function fetchUserWorkspaceData(userId: string): Promise<{
   matches: MatchRecord[];
   matchupPlans: MatchupPlan[];
   trainingSchemaReady: boolean;
+  battleLogSchemaReady: boolean;
 }> {
   const client = requireClient();
 
@@ -190,7 +210,7 @@ export async function fetchUserWorkspaceData(userId: string): Promise<{
     client
       .from('matches')
       .select(
-        'id, user_id, deck_id, deck_version_id, opponent_archetype_id, played_at, result, environment, turn_order, notes, created_at',
+        'id, user_id, deck_id, deck_version_id, opponent_archetype_id, played_at, result, environment, turn_order, notes, battle_log, created_at',
       )
       .eq('user_id', userId)
       .order('played_at', { ascending: false })
@@ -207,7 +227,31 @@ export async function fetchUserWorkspaceData(userId: string): Promise<{
   if (archRes.error) throw new Error(translateDbError(archRes.error));
   if (decksRes.error) throw new Error(translateDbError(decksRes.error));
   if (versionsRes.error) throw new Error(translateDbError(versionsRes.error));
-  if (matchesRes.error) throw new Error(translateDbError(matchesRes.error));
+
+  let battleLogSchemaReady = true;
+  let matchRows: DbMatchRow[] = [];
+
+  if (matchesRes.error) {
+    if (isMissingBattleLogColumnError(matchesRes.error)) {
+      battleLogSchemaReady = false;
+      const fallbackRes = await client
+        .from('matches')
+        .select(
+          'id, user_id, deck_id, deck_version_id, opponent_archetype_id, played_at, result, environment, turn_order, notes, created_at',
+        )
+        .eq('user_id', userId)
+        .order('played_at', { ascending: false })
+        .order('created_at', { ascending: false });
+      if (fallbackRes.error) {
+        throw new Error(translateDbError(fallbackRes.error));
+      }
+      matchRows = (fallbackRes.data ?? []) as DbMatchRow[];
+    } else {
+      throw new Error(translateDbError(matchesRes.error));
+    }
+  } else {
+    matchRows = (matchesRes.data ?? []) as DbMatchRow[];
+  }
 
   let trainingSchemaReady = true;
   let matchupPlans: MatchupPlan[] = [];
@@ -228,9 +272,10 @@ export async function fetchUserWorkspaceData(userId: string): Promise<{
     archetypes: ((archRes.data ?? []) as DbArchetypeRow[]).map(mapArchetype),
     decks: ((decksRes.data ?? []) as DbDeckRow[]).map(mapDeck),
     versions: ((versionsRes.data ?? []) as DbVersionRow[]).map(mapVersion),
-    matches: ((matchesRes.data ?? []) as DbMatchRow[]).map(mapMatch),
+    matches: matchRows.map(mapMatch),
     matchupPlans,
     trainingSchemaReady,
+    battleLogSchemaReady,
   };
 }
 
@@ -494,6 +539,7 @@ export async function createMatch(
   input: MatchInput,
 ): Promise<MatchRecord> {
   const client = requireClient();
+  const normalizedBattleLog = input.battleLog?.trim() || null;
 
   const { data, error } = await client
     .from('matches')
@@ -507,14 +553,47 @@ export async function createMatch(
       environment: input.environment,
       turn_order: input.turnOrder,
       notes: input.notes?.trim() || null,
+      battle_log: normalizedBattleLog,
     })
     .select(
-      'id, user_id, deck_id, deck_version_id, opponent_archetype_id, played_at, result, environment, turn_order, notes, created_at',
+      'id, user_id, deck_id, deck_version_id, opponent_archetype_id, played_at, result, environment, turn_order, notes, battle_log, created_at',
     )
     .single();
 
-  if (error || !data) {
-    throw new Error(translateDbError(error ?? {}));
+  if (error) {
+    if (isMissingBattleLogColumnError(error)) {
+      if (normalizedBattleLog) {
+        throw new Error(
+          'Execute a migração supabase/migrations/202612180003_battle_logs.sql no SQL Editor do Supabase para salvar logs de partida.',
+        );
+      }
+      const fallback = await client
+        .from('matches')
+        .insert({
+          user_id: userId,
+          deck_id: input.deckId,
+          deck_version_id: input.deckVersionId,
+          opponent_archetype_id: input.opponentArchetypeId,
+          played_at: input.playedAt,
+          result: input.result,
+          environment: input.environment,
+          turn_order: input.turnOrder,
+          notes: input.notes?.trim() || null,
+        })
+        .select(
+          'id, user_id, deck_id, deck_version_id, opponent_archetype_id, played_at, result, environment, turn_order, notes, created_at',
+        )
+        .single();
+      if (fallback.error || !fallback.data) {
+        throw new Error(translateDbError(fallback.error ?? {}));
+      }
+      return mapMatch(fallback.data as DbMatchRow);
+    }
+    throw new Error(translateDbError(error));
+  }
+
+  if (!data) {
+    throw new Error('Falha ao salvar a partida.');
   }
 
   return mapMatch(data as DbMatchRow);
@@ -526,6 +605,7 @@ export async function updateMatch(
   input: MatchInput,
 ): Promise<MatchRecord> {
   const client = requireClient();
+  const normalizedBattleLog = input.battleLog?.trim() || null;
 
   const { data, error } = await client
     .from('matches')
@@ -538,16 +618,50 @@ export async function updateMatch(
       environment: input.environment,
       turn_order: input.turnOrder,
       notes: input.notes?.trim() || null,
+      battle_log: normalizedBattleLog,
     })
     .eq('id', matchId)
     .eq('user_id', userId)
     .select(
-      'id, user_id, deck_id, deck_version_id, opponent_archetype_id, played_at, result, environment, turn_order, notes, created_at',
+      'id, user_id, deck_id, deck_version_id, opponent_archetype_id, played_at, result, environment, turn_order, notes, battle_log, created_at',
     )
     .single();
 
-  if (error || !data) {
-    throw new Error(translateDbError(error ?? {}));
+  if (error) {
+    if (isMissingBattleLogColumnError(error)) {
+      if (normalizedBattleLog) {
+        throw new Error(
+          'Execute a migração supabase/migrations/202612180003_battle_logs.sql no SQL Editor do Supabase para salvar logs de partida.',
+        );
+      }
+      const fallback = await client
+        .from('matches')
+        .update({
+          deck_id: input.deckId,
+          deck_version_id: input.deckVersionId,
+          opponent_archetype_id: input.opponentArchetypeId,
+          played_at: input.playedAt,
+          result: input.result,
+          environment: input.environment,
+          turn_order: input.turnOrder,
+          notes: input.notes?.trim() || null,
+        })
+        .eq('id', matchId)
+        .eq('user_id', userId)
+        .select(
+          'id, user_id, deck_id, deck_version_id, opponent_archetype_id, played_at, result, environment, turn_order, notes, created_at',
+        )
+        .single();
+      if (fallback.error || !fallback.data) {
+        throw new Error(translateDbError(fallback.error ?? {}));
+      }
+      return mapMatch(fallback.data as DbMatchRow);
+    }
+    throw new Error(translateDbError(error));
+  }
+
+  if (!data) {
+    throw new Error('Falha ao atualizar a partida.');
   }
 
   return mapMatch(data as DbMatchRow);

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { PrototypeImportModal } from './components/import/PrototypeImportModal';
 import { AppShell } from './components/layout/AppShell';
 import { QuickMatchModal } from './components/matches/QuickMatchModal';
@@ -53,6 +53,7 @@ function DeckLabWorkspace() {
 
   const [currentPage, setCurrentPage] = useState<AppPage>('dashboard');
   const [isNewMatchOpen, setIsNewMatchOpen] = useState(false);
+  const [quickMatchInitialLogMode, setQuickMatchInitialLogMode] = useState(false);
   const [editingMatch, setEditingMatch] = useState<MatchRecord | null>(null);
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [filters, setFilters] = useState<MatchFilters>(() =>
@@ -66,48 +67,64 @@ function DeckLabWorkspace() {
   const [matches, setMatches] = useState<MatchRecord[]>([]);
   const [matchupPlans, setMatchupPlans] = useState<MatchupPlan[]>([]);
   const [trainingSchemaReady, setTrainingSchemaReady] = useState(true);
+  const [battleLogSchemaReady, setBattleLogSchemaReady] = useState(true);
   const [loadingWorkspace, setLoadingWorkspace] = useState(false);
   const [workspaceError, setWorkspaceError] = useState('');
+  const loadedUserIdRef = useRef<string | null>(null);
 
-  const loadAccountData = useCallback(async () => {
-    if (!user || !isConfigured) return;
-    setLoadingWorkspace(true);
-    setWorkspaceError('');
-    try {
-      const data = await fetchUserWorkspaceData(user.id);
-      setArchetypes(data.archetypes);
-      setDecks(data.decks);
-      setVersions(data.versions);
-      setMatches(data.matches);
-      setMatchupPlans(data.matchupPlans);
-      setTrainingSchemaReady(data.trainingSchemaReady);
-    } catch (err) {
-      setWorkspaceError(
-        err instanceof Error
-          ? err.message
-          : 'Erro ao carregar seus dados do Supabase.',
-      );
-    } finally {
-      setLoadingWorkspace(false);
-    }
-  }, [user, isConfigured]);
+  const userId = user?.id ?? null;
+
+  const loadAccountData = useCallback(
+    async (targetUserId?: string, silent = false) => {
+      const uid = targetUserId ?? userId;
+      if (!uid || !isConfigured) return;
+      if (!silent) {
+        setLoadingWorkspace(true);
+      }
+      setWorkspaceError('');
+      try {
+        const data = await fetchUserWorkspaceData(uid);
+        setArchetypes(data.archetypes);
+        setDecks(data.decks);
+        setVersions(data.versions);
+        setMatches(data.matches);
+        setMatchupPlans(data.matchupPlans);
+        setTrainingSchemaReady(data.trainingSchemaReady);
+        setBattleLogSchemaReady(data.battleLogSchemaReady);
+        loadedUserIdRef.current = uid;
+      } catch (err) {
+        setWorkspaceError(
+          err instanceof Error
+            ? err.message
+            : 'Erro ao carregar seus dados do Supabase.',
+        );
+      } finally {
+        setLoadingWorkspace(false);
+      }
+    },
+    [userId, isConfigured],
+  );
 
   useEffect(() => {
-    if (isAuthenticated) {
-      void loadAccountData();
+    if (isAuthenticated && userId) {
+      if (loadedUserIdRef.current !== userId) {
+        void loadAccountData(userId);
+      }
     } else {
+      loadedUserIdRef.current = null;
       setArchetypes([]);
       setDecks([]);
       setVersions([]);
       setMatches([]);
       setMatchupPlans([]);
       setTrainingSchemaReady(true);
+      setBattleLogSchemaReady(true);
       setWorkspaceError('');
       setLoadingWorkspace(false);
       setCurrentPage('dashboard');
       setFilters(createDefaultFilters());
     }
-  }, [isAuthenticated, loadAccountData]);
+  }, [isAuthenticated, userId, loadAccountData]);
 
   if (authLoading) {
     return (
@@ -159,11 +176,19 @@ function DeckLabWorkspace() {
 
   const handleOpenNewMatch = () => {
     setEditingMatch(null);
+    setQuickMatchInitialLogMode(false);
+    setIsNewMatchOpen(true);
+  };
+
+  const handleOpenNewMatchWithLog = () => {
+    setEditingMatch(null);
+    setQuickMatchInitialLogMode(true);
     setIsNewMatchOpen(true);
   };
 
   const handleEditMatch = (match: MatchRecord) => {
     setEditingMatch(match);
+    setQuickMatchInitialLogMode(false);
     setIsNewMatchOpen(true);
   };
 
@@ -284,11 +309,14 @@ function DeckLabWorkspace() {
 
   const handleConfirmPrototypeImport = async (data: PrototypeImportData) => {
     const result = await importPrototypeToAccount(user.id, data, archetypes);
-    await loadAccountData();
+    await loadAccountData(user.id, true);
     return result;
   };
 
-  const showLoadingState = loadingWorkspace && currentPage !== 'account';
+  const showLoadingState =
+    loadingWorkspace &&
+    loadedUserIdRef.current !== user.id &&
+    currentPage !== 'account';
 
   return (
     <AppShell
@@ -377,9 +405,11 @@ function DeckLabWorkspace() {
               archetypes={archetypes}
               matches={matches}
               filters={filters}
+              battleLogSchemaReady={battleLogSchemaReady}
               onChangeFilters={setFilters}
               onResetFilters={handleResetFilters}
               onOpenNewMatch={handleOpenNewMatch}
+              onOpenImportLogMatch={handleOpenNewMatchWithLog}
               onEditMatch={handleEditMatch}
               onDeleteMatch={handleDeleteMatch}
             />
@@ -403,6 +433,7 @@ function DeckLabWorkspace() {
         open={isNewMatchOpen}
         onClose={() => {
           setIsNewMatchOpen(false);
+          setQuickMatchInitialLogMode(false);
           setEditingMatch(null);
         }}
         decks={decks}
@@ -410,6 +441,8 @@ function DeckLabWorkspace() {
         archetypes={archetypes}
         recentMatches={matches}
         editingMatch={editingMatch}
+        initialShowLogImport={quickMatchInitialLogMode}
+        battleLogSchemaReady={battleLogSchemaReady}
         onCreateArchetype={handleCreateArchetype}
         onSubmitMatch={handleSubmitMatch}
       />

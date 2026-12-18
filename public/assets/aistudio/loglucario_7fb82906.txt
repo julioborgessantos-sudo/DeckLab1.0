@@ -1,0 +1,385 @@
+Preparação
+Wh4rff escolheu cara para a jogada inicial de moeda.
+Wh4rff venceu a jogada de moeda.
+Wh4rff decidiu jogar primeiro.
+Wh4rff comprou 7 cartas para a mão inicial.
+- 7 cartas compradas.
+Oddishtuff comprou 7 cartas para a mão inicial.
+- 7 cartas compradas.
+   • Energia Luta Rochosa, Suplemento Premium Pro, Suplemento Premium Pro, Poffin de Colega, Determinação da Lílian, Mega Lucario ex, Gongo de Luta
+Oddishtuff comprou uma nova mão.
+- Cartas reveladas de compras de nova mão inicial: 1.
+   • Energia Luta Rochosa, Suplemento Premium Pro, Suplemento Premium Pro, Poffin de Colega, Determinação da Lílian, Mega Lucario ex, Gongo de Luta
+Wh4rff comprou mais 1 carta porque Oddishtuff comprou pelo menos 1 nova mão.
+- Wh4rff comprou uma carta.
+Wh4rff jogou Zorua do N no Campo Ativo.
+Oddishtuff jogou Riolu no Campo Ativo.
+
+Turno de Wh4rff
+Wh4rff comprou uma carta.
+Wh4rff jogou Poffin de Colega.
+- Wh4rff comprou 2 cartas e as jogou no Banco.
+   • Zorua do N, Zorua do N
+- Wh4rff embaralhou o próprio baralho.
+Wh4rff ligou Energia Escuridão Básica a Zorua do N no Banco.
+Wh4rff encerrou seu turno.
+
+Turno de Oddishtuff
+Oddishtuff comprou Dunsparce.
+Oddishtuff jogou Dunsparce no Banco.
+Oddishtuff jogou Lunatone no Banco.
+Oddishtuff jogou Riolu no Banco.
+Oddishtuff jogou Poffin de Colega.
+- Oddishtuff comprou Dunsparce e a jogou no Banco.
+- Oddishtuff embaralhou o próprio baralho.
+Oddishtuff jogou Gongo de Luta.
+- Oddishtuff comprou Solrock.
+- Oddishtuff embaralhou o próprio baralho.
+Oddishtuff jogou Solrock no Banco.
+Oddishtuff jogou Determinação da Lílian.
+- Oddishtuff embaralhou Lucario no baralho dele.
+- Oddishtuff comprou 8 cartas.
+   • Dudunsparce ex, Gongo de Luta, Energia Luta Básica, Poffin de Colega, Poké Tablet, Montanha da Gravidade, Suplemento Premium Pro, Lucario
+Oddishtuff jogou Gongo de Luta.
+- Oddishtuff comprou Energia Luta Básica.
+- Oddishtuff embaralhou o próprio baralho.
+Oddishtuff jogou Poké Tablet.
+- Oddishtuff comprou Dudunsparce.
+- Oddishtuff embaralhou o próprio baralho.
+Lunatone de Oddishtuff usou Ciclo Lunar.
+- Oddishtuff descartou Energia Luta Básica.
+- Oddishtuff comprou 3 cartas.
+   • Energia Luta Rochosa, Ultra Bola, Hilda
+Oddishtuff ligou Energia Luta Básica a Riolu no Banco.
+Oddishtuff encerrou seu turno.
+
+Turno de Wh4rff
+Wh4rff comprou uma carta.
+Wh4rff evoluiu Zorua do N para Zoroark ex do N no Banco.
+Wh4rff evoluiu Zorua do N para Zoroark ex do N no Banco.
+Zoroark ex do N de Wh4rff usou Troca.
+- Wh4rff descartou Pecharunt.
+- Wh4rff comprou 2 cartas.
+Wh4rff jogou Zekrom do N no Banco.
+Zoroark ex do N de Wh4rff usou Troca.
+- Wh4rff descartou Ordem da Chefia.
+- Wh4rff comprou 2 cartas.
+Wh4rff ligou Energia Escuridão Básica a Zoroark ex do N no Banco.
+Wh4rff jogou Castelo do N como Estádio.
+Wh4rff jogou Cyrano.
+- Wh4rff comprou 2 cartas.
+   • Zoroark ex do N, Zoroark ex do N
+- Wh4rff embaralhou o próprio baralho.
+Wh4rff evoluiu Zorua do N para Zoroark ex do N no Campo Ativo.
+Wh4rff ligou Colete Customizado a Zoroark ex do N no Banco.
+Zoroark ex do N de Wh4rff usou Troca.
+- Wh4rff descartou Zoroark ex do N.
+- Wh4rff comprou 2 cartas.
+Wh4rff recuou Zoroark ex do N para o Banco.
+Zoroark ex do N de Wh4rff agora está no Campo Ativo.
+Zoroark ex do N de Wh4rff usou Curinga Noturno em Riolu de Oddishtuff para causar 250 pontos de dano.
+- Wh4rff escolheu Trovão Voraz
+Riolu de Oddishtuff foi Nocauteado!
+Wh4rff pegou uma carta de Prêmio.
+Uma carta foi adicionada à mão de Wh4rff.
+Dunsparce de Oddishtuff agora está no Campo Ativo.
+
+Turno de Oddishtuff
+Oddishtuff comprou Energia Luta Básica.
+Oddishtuff jogou Montanha da Gravidade como Estádio.
+- Wh4rff descartou Castelo do N.
+Oddishtuff evoluiu Dunsparce para Dudunsparce no Banco.
+Lunatone de Oddishtuff usou Ciclo Lunar.
+- Oddishtuff descartou Energia Luta Básica.
+- Oddishtuff comprou 3 cartas.
+   • Energia Luta Básica, Balão de Ar, Energia Luta Rochosa
+Dudunsparce de Oddishtuff usou Comprar e Dar no Pé.
+- Oddishtuff comprou 3 cartas.
+   • Suplemento Premium Pro, Hilda, Dudunsparce
+- Oddishtuff embaralhou 2 cartas no baralho dele.
+   • Dudunsparce, Dunsparce
+Oddishtuff recuou Dunsparce para o Banco.
+Riolu de Oddishtuff agora está no Campo Ativo.
+Oddishtuff ligou Energia Luta Rochosa a Riolu no Campo Ativo.
+Oddishtuff jogou Ultra Bola.
+- Oddishtuff descartou 2 cartas.
+   • Poffin de Colega, Hilda
+- Oddishtuff comprou Mega Lucario ex.
+- Oddishtuff embaralhou o próprio baralho.
+Oddishtuff evoluiu Riolu para Mega Lucario ex no Campo Ativo.
+Oddishtuff jogou Suplemento Premium Pro.
+Oddishtuff jogou Suplemento Premium Pro.
+Oddishtuff evoluiu Dunsparce para Dudunsparce no Banco.
+Oddishtuff jogou Hilda.
+- Oddishtuff comprou 2 cartas.
+   • Dudunsparce, Energia Luta Básica
+- Oddishtuff embaralhou o próprio baralho.
+Dudunsparce de Oddishtuff usou Comprar e Dar no Pé.
+- Oddishtuff comprou 3 cartas.
+   • Gongo de Luta, Dunsparce, Ordem da Chefia
+- Oddishtuff embaralhou 2 cartas no baralho dele.
+   • Dudunsparce, Dunsparce
+Oddishtuff jogou Gongo de Luta.
+- Oddishtuff comprou Riolu.
+- Oddishtuff embaralhou o próprio baralho.
+Oddishtuff jogou Riolu no Banco.
+Oddishtuff jogou Dunsparce no Banco.
+Mega Lucario ex de Oddishtuff usou Soco Aura em Zoroark ex do N de Wh4rff para causar 130 pontos de dano.
+- Análise dos danos:
+   • Dano base: 130 pontos de dano
+   • Suplemento Premium Pro (Item): 30 pontos de dano
+   • Suplemento Premium Pro (Item): 30 pontos de dano
+   • Colete Customizado (Ferramenta Pokémon): -60 pontos de dano
+   • Dano total: 130 pontos de dano
+
+- Oddishtuff ligou Energia Luta Básica a Riolu no Banco.
+- Oddishtuff ligou Energia Luta Básica a Riolu no Banco.
+
+Turno de Wh4rff
+Wh4rff comprou uma carta.
+Zoroark ex do N de Wh4rff usou Troca.
+- Wh4rff descartou Poffin de Colega.
+- Wh4rff comprou 2 cartas.
+Zoroark ex do N de Wh4rff usou Troca.
+- Wh4rff descartou Poffin de Colega.
+- Wh4rff comprou 2 cartas.
+Zoroark ex do N de Wh4rff usou Troca.
+- Wh4rff descartou Poffin de Colega.
+- Wh4rff comprou 2 cartas.
+Wh4rff jogou Poké Tablet.
+- Wh4rff comprou Tatsugiri.
+- Wh4rff embaralhou o próprio baralho.
+Wh4rff jogou Tatsugiri no Banco.
+Wh4rff recuou Zoroark ex do N para o Banco.
+- 2 cartas foram descartadas de Zoroark ex do N de Wh4rff.
+   • Energia Escuridão Básica, Energia Escuridão Básica
+Tatsugiri de Wh4rff agora está no Campo Ativo.
+Tatsugiri de Wh4rff usou Atrair a Clientela.
+- Wh4rff comprou Determinação da Lílian.
+- Wh4rff embaralhou o próprio baralho.
+Wh4rff ligou Energia Escuridão Básica a Zoroark ex do N no Banco.
+Wh4rff jogou PP Up do N.
+- Wh4rff ligou Energia Escuridão Básica a Zoroark ex do N no Banco.
+Wh4rff jogou PP Up do N.
+- Wh4rff ligou Energia Escuridão Básica a Zoroark ex do N no Banco.
+Wh4rff jogou Pecharunt ex no Banco.
+Wh4rff jogou Determinação da Lílian.
+- Wh4rff embaralhou 4 cartas no baralho dele.
+- Wh4rff comprou 6 cartas.
+Wh4rff jogou Poké Tablet.
+- Wh4rff comprou Zekrom do N.
+- Wh4rff embaralhou o próprio baralho.
+Pecharunt ex de Wh4rff usou Correntes da Submissão.
+- Zoroark ex do N de Wh4rff foi trocado por Tatsugiri de Wh4rff para se tonar o Pokémon Ativo.
+- Zoroark ex do N de Wh4rff agora está Envenenado.
+Zoroark ex do N de Wh4rff agora está no Campo Ativo.
+Zoroark ex do N de Wh4rff usou Curinga Noturno em Mega Lucario ex de Oddishtuff para causar 250 pontos de dano.
+- Wh4rff escolheu Trovão Voraz
+
+Checape Pokémon
+1 contador de dano foi colocado em Zoroark ex do N de Wh4rff pela Condição Especial Envenenado.
+
+Turno de Oddishtuff
+Oddishtuff comprou Mega Lucario ex.
+Oddishtuff evoluiu Riolu para Mega Lucario ex no Banco.
+Lunatone de Oddishtuff usou Ciclo Lunar.
+- Oddishtuff descartou Energia Luta Básica.
+- Oddishtuff comprou 3 cartas.
+   • Solrock, Determinação da Lílian, Dunsparce
+Oddishtuff evoluiu Dunsparce para Dudunsparce no Banco.
+Oddishtuff jogou Dunsparce no Banco.
+Oddishtuff jogou Dudunsparce.
+- Oddishtuff comprou 3 cartas.
+   • Ordem da Chefia, Energia Luta Básica, Poké Tablet
+- Oddishtuff embaralhou 2 cartas no baralho dele.
+   • Dudunsparce, Dunsparce
+Oddishtuff jogou Poké Tablet.
+- Oddishtuff comprou Genesect.
+- Oddishtuff embaralhou o próprio baralho.
+Oddishtuff jogou Genesect no Banco.
+Oddishtuff ligou Balão de Ar a Genesect no Banco.
+Oddishtuff recuou Mega Lucario ex para o Banco.
+- 2 cartas foram descartadas de Mega Lucario ex de Oddishtuff.
+   • Energia Luta Básica, Energia Luta Rochosa
+Mega Lucario ex de Oddishtuff agora está no Campo Ativo.
+Oddishtuff ligou Energia Luta Rochosa a Mega Lucario ex no Banco.
+Oddishtuff jogou Determinação da Lílian.
+- Oddishtuff embaralhou 7 cartas no baralho dele.
+   • Dudunsparce ex, Lucario, Energia Luta Básica, Ordem da Chefia, Solrock, Ordem da Chefia, Energia Luta Básica
+- Oddishtuff comprou 8 cartas.
+   • Dunsparce, Ordem da Chefia, Dunsparce, Carimbo da Injustiça, Energia Luta Básica, Lunatone, Torre de Interferência, Suplemento Premium Pro
+Oddishtuff jogou Torre de Interferência como Estádio.
+- Oddishtuff descartou Montanha da Gravidade.
+Mega Lucario ex de Oddishtuff usou Megavalentia em Zoroark ex do N de Wh4rff para causar 270 pontos de dano.
+Zoroark ex do N de Wh4rff foi Nocauteado!
+- 3 cartas foram descartadas de Zoroark ex do N de Wh4rff.
+   • Energia Escuridão Básica, Energia Escuridão Básica, Zorua do N
+Oddishtuff pegou 2 cartas de Prêmio.
+Determinação da Lílian foi adicionada à mão de Oddishtuff.
+Ultra Bola foi adicionada à mão de Oddishtuff.
+Tatsugiri de Wh4rff agora está no Campo Ativo.
+
+Turno de Wh4rff
+Wh4rff comprou uma carta.
+Wh4rff ligou Energia Escuridão Básica a Zoroark ex do N no Banco.
+Zoroark ex do N de Wh4rff usou Troca.
+- Wh4rff descartou Budew.
+- Wh4rff comprou 2 cartas.
+Zoroark ex do N de Wh4rff usou Troca.
+- Wh4rff descartou Energia Escuridão Básica.
+- Wh4rff comprou 2 cartas.
+Wh4rff jogou Zorua do N no Banco.
+Tatsugiri de Wh4rff usou Atrair a Clientela.
+- Wh4rff comprou Determinação da Lílian.
+- Wh4rff embaralhou o próprio baralho.
+Wh4rff jogou PP Up do N.
+- Wh4rff ligou Energia Escuridão Básica a Zoroark ex do N no Banco.
+Wh4rff jogou Ordem da Chefia.
+- Mega Lucario ex de Oddishtuff foi trocado por Mega Lucario ex de Oddishtuff para se tonar o Pokémon Ativo.
+Mega Lucario ex de Oddishtuff agora está no Campo Ativo.
+Pecharunt ex de Wh4rff usou Correntes da Submissão.
+- Zoroark ex do N de Wh4rff foi trocado por Tatsugiri de Wh4rff para se tonar o Pokémon Ativo.
+- Zoroark ex do N de Wh4rff agora está Envenenado.
+Zoroark ex do N de Wh4rff agora está no Campo Ativo.
+Zoroark ex do N de Wh4rff usou Curinga Noturno em Mega Lucario ex de Oddishtuff para causar 250 pontos de dano.
+- Wh4rff escolheu Trovão Voraz
+Mega Lucario ex de Oddishtuff foi Nocauteado!
+- 2 cartas foram descartadas de Mega Lucario ex de Oddishtuff.
+   • Energia Luta Rochosa, Riolu
+Wh4rff pegou 3 cartas de Prêmio.
+Uma carta foi adicionada à mão de Wh4rff.
+Uma carta foi adicionada à mão de Wh4rff.
+Uma carta foi adicionada à mão de Wh4rff.
+Mega Lucario ex de Oddishtuff agora está no Campo Ativo.
+
+Checape Pokémon
+1 contador de dano foi colocado em Zoroark ex do N de Wh4rff pela Condição Especial Envenenado.
+
+Turno de Oddishtuff
+Oddishtuff comprou Ordem da Chefia.
+Oddishtuff jogou Ultra Bola.
+- Oddishtuff descartou 2 cartas.
+   • Lunatone, Dunsparce
+- Oddishtuff comprou Dudunsparce.
+- Oddishtuff embaralhou o próprio baralho.
+Oddishtuff evoluiu Dunsparce para Dudunsparce no Banco.
+Oddishtuff jogou Carimbo da Injustiça.
+- Oddishtuff embaralhou 6 cartas no baralho dele.
+   • Dunsparce, Ordem da Chefia, Energia Luta Básica, Suplemento Premium Pro, Determinação da Lílian, Ordem da Chefia
+- Wh4rff embaralhou 9 cartas no baralho dele.
+- Oddishtuff comprou 5 cartas.
+   • Suplemento Premium Pro, Determinação da Lílian, Suplemento Premium Pro, Energia Luta Básica, Balão de Ar
+- Wh4rff comprou 2 cartas.
+Oddishtuff ligou Balão de Ar a Mega Lucario ex no Campo Ativo.
+Oddishtuff jogou Determinação da Lílian.
+- Oddishtuff embaralhou 3 cartas no baralho dele.
+   • Suplemento Premium Pro, Suplemento Premium Pro, Energia Luta Básica
+- Oddishtuff comprou 6 cartas.
+   • Mega Lucario ex, Dunsparce, Energia Luta Rochosa, Energia Luta Básica, Suplemento Premium Pro, Energia Luta Básica
+Lunatone de Oddishtuff usou Ciclo Lunar.
+- Oddishtuff descartou Energia Luta Básica.
+- Oddishtuff comprou 3 cartas.
+   • Suplemento Premium Pro, Energia Luta Básica, Ordem da Chefia
+Oddishtuff jogou Dunsparce no Banco.
+Oddishtuff jogou Dudunsparce.
+- Oddishtuff comprou 3 cartas.
+   • Dudunsparce ex, Lucario, Solrock
+- Oddishtuff embaralhou 2 cartas no baralho dele.
+   • Dudunsparce, Dunsparce
+Oddishtuff ligou Energia Luta Rochosa a Solrock no Banco.
+Mega Lucario ex de Oddishtuff usou Megavalentia em Zoroark ex do N de Wh4rff para causar 270 pontos de dano.
+Zoroark ex do N de Wh4rff foi Nocauteado!
+- 3 cartas foram descartadas de Zoroark ex do N de Wh4rff.
+   • Energia Escuridão Básica, Energia Escuridão Básica, Zorua do N
+Oddishtuff pegou 2 cartas de Prêmio.
+Determinação da Lílian foi adicionada à mão de Oddishtuff.
+Montanha da Gravidade foi adicionada à mão de Oddishtuff.
+Zekrom do N de Wh4rff agora está no Campo Ativo.
+
+Turno de Wh4rff
+Wh4rff comprou uma carta.
+Wh4rff jogou Castelo do N como Estádio.
+- Oddishtuff descartou Torre de Interferência.
+Zoroark ex do N de Wh4rff usou Troca.
+- Wh4rff descartou Reshiram do N.
+- Wh4rff comprou 2 cartas.
+Wh4rff jogou Juiz.
+- Wh4rff embaralhou 2 cartas no baralho dele.
+- Oddishtuff embaralhou 11 cartas no baralho dele.
+   • Mega Lucario ex, Energia Luta Básica, Suplemento Premium Pro, Suplemento Premium Pro, Energia Luta Básica, Ordem da Chefia, Dudunsparce ex, Lucario, Solrock, Determinação da Lílian, Montanha da Gravidade
+- Wh4rff comprou 4 cartas.
+- Oddishtuff comprou 4 cartas.
+   • Gongo de Luta, Energia Luta Básica, Dunsparce, Ordem da Chefia
+Wh4rff jogou Ultra Bola.
+- Wh4rff descartou 2 cartas.
+   • Patrat, Montanha da Gravidade
+- Wh4rff comprou Zekrom do N.
+- Wh4rff embaralhou o próprio baralho.
+Wh4rff recuou Zekrom do N para o Banco.
+Tatsugiri de Wh4rff agora está no Campo Ativo.
+Tatsugiri de Wh4rff usou Atrair a Clientela.
+- Wh4rff comprou Determinação da Lílian.
+- Wh4rff embaralhou o próprio baralho.
+Wh4rff encerrou seu turno.
+
+Turno de Oddishtuff
+Oddishtuff comprou Dudunsparce.
+Lunatone de Oddishtuff usou Ciclo Lunar.
+- Oddishtuff descartou Energia Luta Básica.
+- Oddishtuff comprou 3 cartas.
+   • Energia Luta Básica, Ordem da Chefia, Determinação da Lílian
+Oddishtuff evoluiu Dunsparce para Dudunsparce no Banco.
+Oddishtuff jogou Gongo de Luta.
+- Oddishtuff comprou Energia Luta Básica.
+- Oddishtuff embaralhou o próprio baralho.
+Oddishtuff ligou Energia Luta Básica a Lunatone no Banco.
+Oddishtuff jogou Dudunsparce.
+- Oddishtuff comprou 3 cartas.
+   • Montanha da Gravidade, Lucario, Suplemento Premium Pro
+- Oddishtuff embaralhou 2 cartas no baralho dele.
+   • Dudunsparce, Dunsparce
+Oddishtuff jogou Ordem da Chefia.
+- Zekrom do N de Wh4rff foi trocado por Tatsugiri de Wh4rff para se tonar o Pokémon Ativo.
+Zekrom do N de Wh4rff agora está no Campo Ativo.
+Oddishtuff jogou Dunsparce no Banco.
+Oddishtuff jogou Montanha da Gravidade como Estádio.
+- Wh4rff descartou Castelo do N.
+Mega Lucario ex de Oddishtuff usou Soco Aura em Zekrom do N de Wh4rff para causar 130 pontos de dano.
+- Oddishtuff ligou Energia Luta Básica a Dunsparce no Banco.
+- Oddishtuff ligou Energia Luta Básica a Dunsparce no Banco.
+- Oddishtuff ligou Energia Luta Básica a Dunsparce no Banco.
+Zekrom do N de Wh4rff foi Nocauteado!
+Oddishtuff pegou uma carta de Prêmio.
+Riolu foi adicionada à mão de Oddishtuff.
+Pecharunt ex de Wh4rff agora está no Campo Ativo.
+
+Turno de Wh4rff
+Wh4rff comprou uma carta.
+Zoroark ex do N de Wh4rff usou Troca.
+- Wh4rff descartou Determinação da Lílian.
+- Wh4rff comprou 2 cartas.
+Wh4rff ligou Energia Escuridão Básica a Zoroark ex do N no Banco.
+Wh4rff jogou Determinação da Lílian.
+- Wh4rff embaralhou 3 cartas no baralho dele.
+- Wh4rff comprou 6 cartas.
+Wh4rff jogou Poké Tablet.
+- Wh4rff comprou Zekrom do N.
+- Wh4rff embaralhou o próprio baralho.
+Wh4rff jogou Zekrom do N no Banco.
+Pecharunt ex de Wh4rff usou Correntes da Submissão.
+- Zoroark ex do N de Wh4rff foi trocado por Pecharunt ex de Wh4rff para se tonar o Pokémon Ativo.
+- Zoroark ex do N de Wh4rff agora está Envenenado.
+Zoroark ex do N de Wh4rff agora está no Campo Ativo.
+Zoroark ex do N de Wh4rff usou Curinga Noturno em Mega Lucario ex de Oddishtuff para causar 250 pontos de dano.
+- Wh4rff escolheu Trovão Voraz
+
+Checape Pokémon
+1 contador de dano foi colocado em Zoroark ex do N de Wh4rff pela Condição Especial Envenenado.
+
+Turno de Oddishtuff
+Oddishtuff comprou Dudunsparce ex.
+Oddishtuff jogou Ordem da Chefia.
+- Zorua do N de Wh4rff foi trocado por Zoroark ex do N de Wh4rff para se tonar o Pokémon Ativo.
+Zorua do N de Wh4rff agora está no Campo Ativo.
+O oponente se rendeu. Oddishtuff venceu.
+

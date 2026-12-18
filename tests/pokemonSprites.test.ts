@@ -32,6 +32,8 @@ test('resolveDeckSpriteSlugs trata Paradox, Ogerpon, Mega e arquétipos especiai
     'noctowl',
   ]);
   assert.deepEqual(resolveDeckSpriteSlugs('Mega Rayquaza ex'), ['rayquaza-mega']);
+  assert.deepEqual(resolveDeckSpriteSlugs('Mega Lucario ex'), ['lucario-mega']);
+  assert.deepEqual(resolveDeckSpriteSlugs('Zoroark ex do N'), ['zoroark']);
   assert.deepEqual(resolveDeckSpriteSlugs('Lost Box'), ['comfey', 'sableye']);
   assert.deepEqual(resolveDeckSpriteSlugs('Ancient Box'), [
     'roaring-moon',

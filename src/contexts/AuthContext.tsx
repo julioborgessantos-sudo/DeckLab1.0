@@ -100,7 +100,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (!mounted) return;
-      setSession(nextSession);
+      setSession((prev) => {
+        if (
+          prev?.access_token === nextSession?.access_token &&
+          prev?.user?.id === nextSession?.user?.id
+        ) {
+          return prev;
+        }
+        return nextSession;
+      });
       setLoading(false);
     });
 

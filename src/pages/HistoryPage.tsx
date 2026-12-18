@@ -1,6 +1,15 @@
-import { Download, History, Pencil, Plus, Trash2 } from 'lucide-react';
+import {
+  AlertTriangle,
+  Download,
+  FileText,
+  History,
+  Pencil,
+  Plus,
+  Trash2,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { MatchFiltersBar } from '../components/filters/MatchFiltersBar';
+import { BattleLogModal } from '../components/matches/BattleLogModal';
 import { DeleteMatchModal } from '../components/matches/DeleteMatchModal';
 import { Button } from '../components/ui/Button';
 import { DataTable, type DataTableColumn } from '../components/ui/DataTable';
@@ -29,9 +38,11 @@ interface HistoryPageProps {
   archetypes: Archetype[];
   matches: MatchRecord[];
   filters: MatchFilters;
+  battleLogSchemaReady?: boolean;
   onChangeFilters: (next: MatchFilters) => void;
   onResetFilters: () => void;
   onOpenNewMatch: () => void;
+  onOpenImportLogMatch?: () => void;
   onEditMatch: (match: MatchRecord) => void;
   onDeleteMatch: (matchId: string) => Promise<void>;
 }
@@ -48,13 +59,18 @@ export function HistoryPage({
   archetypes,
   matches,
   filters,
+  battleLogSchemaReady = true,
   onChangeFilters,
   onResetFilters,
   onOpenNewMatch,
+  onOpenImportLogMatch,
   onEditMatch,
   onDeleteMatch,
 }: HistoryPageProps) {
   const [matchToDelete, setMatchToDelete] = useState<MatchRecord | null>(null);
+  const [matchToViewLog, setMatchToViewLog] = useState<MatchRecord | null>(
+    null,
+  );
 
   const deckRecordMap = useMemo(
     () => new Map(decks.map((d) => [d.id, d])),
@@ -198,6 +214,17 @@ export function HistoryPage({
       align: 'right',
       render: (row) => (
         <div className="inline-flex items-center justify-end gap-1">
+          {row.battleLog && (
+            <button
+              type="button"
+              onClick={() => setMatchToViewLog(row)}
+              aria-label="Ver log da partida"
+              title="Ver log da partida"
+              className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-md text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/60 hover:text-blue-900 dark:hover:text-blue-300 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600"
+            >
+              <FileText className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onEditMatch(row)}
@@ -219,6 +246,13 @@ export function HistoryPage({
     },
   ];
 
+  const viewLogDeck = matchToViewLog
+    ? deckRecordMap.get(matchToViewLog.deckId)
+    : undefined;
+  const viewLogOppArch = matchToViewLog
+    ? archetypeRecordMap.get(matchToViewLog.opponentArchetypeId)
+    : undefined;
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
@@ -227,7 +261,7 @@ export function HistoryPage({
             Histórico de partidas
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Consulte, filtre, edite ou exclua cada confronto registrado.
+            Consulte, filtre, revise logs do TCG Live ou gerencie cada confronto.
           </p>
         </div>
 
@@ -240,12 +274,43 @@ export function HistoryPage({
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>Exportar CSV</span>
           </Button>
+          {onOpenImportLogMatch && (
+            <Button variant="secondary" onClick={onOpenImportLogMatch}>
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              <span>Importar log</span>
+            </Button>
+          )}
           <Button onClick={onOpenNewMatch}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Registrar partida</span>
           </Button>
         </div>
       </div>
+
+      {!battleLogSchemaReady && (
+        <div
+          role="status"
+          className="rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950/40 p-4 flex items-start gap-3 text-xs text-amber-900 dark:text-amber-200"
+        >
+          <AlertTriangle
+            className="h-4 w-4 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400"
+            aria-hidden="true"
+          />
+          <div className="space-y-1">
+            <p className="font-semibold">
+              Armazenamento de logs completo ainda não habilitado no Supabase
+            </p>
+            <p className="leading-relaxed">
+              Você já pode importar logs para preencher os campos da partida, e
+              para salvar o log turno a turno no histórico execute a migração{' '}
+              <code className="font-mono">
+                supabase/migrations/202612180003_battle_logs.sql
+              </code>{' '}
+              no SQL Editor do Supabase.
+            </p>
+          </div>
+        </div>
+      )}
 
       <MatchFiltersBar
         filters={filters}
@@ -312,6 +377,17 @@ export function HistoryPage({
               )}
 
               <div className="pt-1 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
+                {row.battleLog && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setMatchToViewLog(row)}
+                    className="text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/60"
+                  >
+                    <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Ver log</span>
+                  </Button>
+                )}
                 <Button
                   variant="ghost"
                   size="sm"
@@ -360,6 +436,20 @@ export function HistoryPage({
             }
           />
         }
+      />
+
+      <BattleLogModal
+        match={matchToViewLog}
+        deckName={viewLogDeck?.name ?? 'Deck removido'}
+        deckArchetype={viewLogDeck?.archetype}
+        versionName={
+          matchToViewLog
+            ? (versionMap.get(matchToViewLog.deckVersionId) ?? 'Versão')
+            : ''
+        }
+        opponentName={viewLogOppArch?.name ?? 'Desconhecido'}
+        opponentIsUnknown={viewLogOppArch?.isUnknown ?? !viewLogOppArch}
+        onClose={() => setMatchToViewLog(null)}
       />
 
       <DeleteMatchModal

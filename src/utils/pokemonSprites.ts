@@ -15,6 +15,7 @@ const SPECIAL_MULTI_WORD_SLUGS: Array<[RegExp, string]> = [
   [/\borigin\s+(?:forme\s+)?dialga\b/i, 'dialga-origin'],
   [/\borigin\s+(?:forme\s+)?giratina\b/i, 'giratina-origin'],
   [/\bmega\s+rayquaza\b|\bm\s+rayquaza\b|\brayquaza\s+mega\b/i, 'rayquaza-mega'],
+  [/\bmega\s+lucario\b|\bm\s+lucario\b|\blucario\s+mega\b/i, 'lucario-mega'],
   [/\bmega\s+charizard\b|\bm\s+charizard\b/i, 'charizard'],
   [/\braging\s+bolt\b/i, 'raging-bolt'],
   [/\broaring\s+moon\b/i, 'roaring-moon'],
@@ -55,6 +56,7 @@ function cleanPartToSlug(rawPart: string): string | null {
   const normalized = rawPart
     .replace(/\([^)]*\)/g, ' ')
     .replace(/\b(?:team\s+rocket'?s|n'?s|lillie'?s|hop'?s|marnie'?s|cynthia'?s|ethan'?s|steven'?s|misty'?s|iono'?s|arven'?s)\b/gi, ' ')
+    .replace(/\b(?:da\s+equipe\s+rocket|do\s+rocket|do\s+n|da\s+l[ií]lian|do\s+hop|da\s+marine|da\s+marnie|da\s+c[ií]ntia|do\s+ethan|do\s+steven|da\s+misty|da\s+kissera|da\s+iono|do\s+arven)\b/gi, ' ')
     .replace(/\b(?:v-union|vstar|vmax|radiant|ex|gx|lv\.?x|break|prime|tag\s*team|stall|control|turbo|mill|aggro|box|deck)\b/gi, ' ')
     .replace(/\bv\b/gi, ' ')
     .replace(/\s+/g, ' ')
