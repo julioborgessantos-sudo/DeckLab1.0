@@ -59,11 +59,11 @@ export function DeleteMatchModal({
     >
       {match && (
         <div className="space-y-4">
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-sm space-y-1">
-            <p className="font-semibold text-slate-900">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3.5 text-sm space-y-1">
+            <p className="font-semibold text-slate-900 dark:text-slate-100">
               {deckName} · {versionName}
             </p>
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               vs {opponentName} · {formatResultLabel(match.result)} ·{' '}
               {formatEnvironmentLabel(match.environment)} ·{' '}
               {formatDateBR(match.playedAt)}
@@ -71,7 +71,7 @@ export function DeleteMatchModal({
           </div>
 
           {errorMessage && (
-            <p className="text-xs text-red-700" role="alert">
+            <p className="text-xs text-red-700 dark:text-red-400" role="alert">
               {errorMessage}
             </p>
           )}

@@ -4,29 +4,30 @@ import { AppShell } from './components/layout/AppShell';
 import { QuickMatchModal } from './components/matches/QuickMatchModal';
 import { Button } from './components/ui/Button';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import {
-  DEMO_ARCHETYPES,
-  DEMO_DECKS,
-  DEMO_MATCHES,
-  DEMO_VERSIONS,
-} from './data/demoData';
+import { ThemeProvider } from './contexts/ThemeContext';
 import { AccountPage } from './pages/AccountPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DecksPage } from './pages/DecksPage';
 import { HistoryPage } from './pages/HistoryPage';
+import { LoginPage } from './pages/LoginPage';
+import { TrainingPage } from './pages/TrainingPage';
 import {
   createArchetype,
   createDeckVersion,
   createDeckWithVersion,
   createMatch,
+  deleteArchetype,
   deleteDeck,
   deleteDeckVersion,
   deleteMatch,
+  deleteMatchupPlan,
   fetchUserWorkspaceData,
   importPrototypeToAccount,
+  updateArchetype,
   updateDeck,
   updateDeckVersion,
   updateMatch,
+  upsertMatchupPlan,
 } from './services/tcgRepository';
 import type {
   AppPage,
@@ -38,18 +39,19 @@ import type {
   MatchFilters,
   MatchInput,
   MatchRecord,
+  MatchupPlan,
   PrototypeImportData,
   UpdateDeckInput,
   UpdateVersionInput,
+  UpsertMatchupPlanInput,
 } from './types/tcg';
 import { createDefaultFilters } from './utils/stats';
 
 function DeckLabWorkspace() {
-  const { user, isConfigured } = useAuth();
+  const { user, isConfigured, loading: authLoading } = useAuth();
   const isAuthenticated = Boolean(user && isConfigured);
 
   const [currentPage, setCurrentPage] = useState<AppPage>('dashboard');
-  const [showDemoData, setShowDemoData] = useState(true);
   const [isNewMatchOpen, setIsNewMatchOpen] = useState(false);
   const [editingMatch, setEditingMatch] = useState<MatchRecord | null>(null);
   const [isImportOpen, setIsImportOpen] = useState(false);
@@ -57,19 +59,13 @@ function DeckLabWorkspace() {
     createDefaultFilters(),
   );
 
-  // Estado isolado de demonstração (quando deslogado)
-  const [demoArchetypes, setDemoArchetypes] =
-    useState<Archetype[]>(DEMO_ARCHETYPES);
-  const [demoDecks, setDemoDecks] = useState<Deck[]>(DEMO_DECKS);
-  const [demoVersions, setDemoVersions] =
-    useState<DeckVersion[]>(DEMO_VERSIONS);
-  const [demoMatches, setDemoMatches] = useState<MatchRecord[]>(DEMO_MATCHES);
-
-  // Estado real persistido no Supabase (quando autenticado)
-  const [realArchetypes, setRealArchetypes] = useState<Archetype[]>([]);
-  const [realDecks, setRealDecks] = useState<Deck[]>([]);
-  const [realVersions, setRealVersions] = useState<DeckVersion[]>([]);
-  const [realMatches, setRealMatches] = useState<MatchRecord[]>([]);
+  // Dados reais do jogador autenticado no Supabase
+  const [archetypes, setArchetypes] = useState<Archetype[]>([]);
+  const [decks, setDecks] = useState<Deck[]>([]);
+  const [versions, setVersions] = useState<DeckVersion[]>([]);
+  const [matches, setMatches] = useState<MatchRecord[]>([]);
+  const [matchupPlans, setMatchupPlans] = useState<MatchupPlan[]>([]);
+  const [trainingSchemaReady, setTrainingSchemaReady] = useState(true);
   const [loadingWorkspace, setLoadingWorkspace] = useState(false);
   const [workspaceError, setWorkspaceError] = useState('');
 
@@ -79,10 +75,12 @@ function DeckLabWorkspace() {
     setWorkspaceError('');
     try {
       const data = await fetchUserWorkspaceData(user.id);
-      setRealArchetypes(data.archetypes);
-      setRealDecks(data.decks);
-      setRealVersions(data.versions);
-      setRealMatches(data.matches);
+      setArchetypes(data.archetypes);
+      setDecks(data.decks);
+      setVersions(data.versions);
+      setMatches(data.matches);
+      setMatchupPlans(data.matchupPlans);
+      setTrainingSchemaReady(data.trainingSchemaReady);
     } catch (err) {
       setWorkspaceError(
         err instanceof Error
@@ -98,35 +96,37 @@ function DeckLabWorkspace() {
     if (isAuthenticated) {
       void loadAccountData();
     } else {
-      setRealArchetypes([]);
-      setRealDecks([]);
-      setRealVersions([]);
-      setRealMatches([]);
+      setArchetypes([]);
+      setDecks([]);
+      setVersions([]);
+      setMatches([]);
+      setMatchupPlans([]);
+      setTrainingSchemaReady(true);
       setWorkspaceError('');
       setLoadingWorkspace(false);
+      setCurrentPage('dashboard');
+      setFilters(createDefaultFilters());
     }
   }, [isAuthenticated, loadAccountData]);
 
-  const activeArchetypes = isAuthenticated ? realArchetypes : demoArchetypes;
-  const activeDecks = isAuthenticated
-    ? realDecks
-    : showDemoData
-      ? demoDecks
-      : [];
-  const activeVersions = isAuthenticated
-    ? realVersions
-    : showDemoData
-      ? demoVersions
-      : [];
-  const activeMatches = isAuthenticated
-    ? realMatches
-    : showDemoData
-      ? demoMatches
-      : [];
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 px-4">
+        <div className="text-center space-y-2">
+          <p className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            Deck Lab
+          </p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Verificando sua sessão...
+          </p>
+        </div>
+      </div>
+    );
+  }
 
-  const handleToggleDemoData = () => {
-    setShowDemoData((prev) => !prev);
-  };
+  if (!isAuthenticated || !user) {
+    return <LoginPage />;
+  }
 
   const handleNavigate = (page: AppPage) => {
     if (page !== 'history') {
@@ -168,85 +168,31 @@ function DeckLabWorkspace() {
   };
 
   const handleCreateDeck = async (payload: CreateDeckInput) => {
-    if (isAuthenticated && user) {
-      const created = await createDeckWithVersion(user.id, payload);
-      setRealDecks((prev) => [created.deck, ...prev]);
-      setRealVersions((prev) => [created.version, ...prev]);
-      return;
-    }
-
-    const today = new Date().toISOString().slice(0, 10);
-    const deckId = `deck-local-${Date.now()}`;
-    const versionId = `ver-local-${Date.now()}`;
-
-    const newDeck: Deck = {
-      id: deckId,
-      name: payload.name,
-      archetype: payload.archetype,
-      createdAt: today,
-    };
-
-    const newVersion: DeckVersion = {
-      id: versionId,
-      deckId,
-      name: payload.initialVersionName,
-      cardList: payload.cardList,
-      changeReason: payload.changeReason,
-      createdAt: today,
-    };
-
-    setShowDemoData(true);
-    setDemoDecks((prev) => [newDeck, ...prev]);
-    setDemoVersions((prev) => [newVersion, ...prev]);
+    const created = await createDeckWithVersion(user.id, payload);
+    setDecks((prev) => [created.deck, ...prev]);
+    setVersions((prev) => [created.version, ...prev]);
   };
 
   const handleCreateVersion = async (payload: CreateVersionInput) => {
-    if (isAuthenticated && user) {
-      const created = await createDeckVersion(user.id, payload);
-      setRealVersions((prev) => [created, ...prev]);
-      return;
-    }
-
-    const today = new Date().toISOString().slice(0, 10);
-    const created: DeckVersion = {
-      id: `ver-local-${Date.now()}`,
-      deckId: payload.deckId,
-      name: payload.name,
-      cardList: payload.cardList,
-      changeReason: payload.changeReason,
-      createdAt: today,
-    };
-    setDemoVersions((prev) => [created, ...prev]);
+    const created = await createDeckVersion(user.id, payload);
+    setVersions((prev) => [created, ...prev]);
   };
 
   const handleUpdateDeck = async (deckId: string, payload: UpdateDeckInput) => {
-    if (isAuthenticated && user) {
-      const updated = await updateDeck(user.id, deckId, payload);
-      setRealDecks((prev) => prev.map((d) => (d.id === deckId ? updated : d)));
-      return;
-    }
-    setDemoDecks((prev) =>
-      prev.map((d) => (d.id === deckId ? { ...d, ...payload } : d)),
-    );
+    const updated = await updateDeck(user.id, deckId, payload);
+    setDecks((prev) => prev.map((d) => (d.id === deckId ? updated : d)));
   };
 
   const handleDeleteDeck = async (
     deckId: string,
     deleteLinkedMatches: boolean,
   ) => {
-    if (isAuthenticated && user) {
-      await deleteDeck(user.id, deckId, deleteLinkedMatches);
-      setRealDecks((prev) => prev.filter((d) => d.id !== deckId));
-      setRealVersions((prev) => prev.filter((v) => v.deckId !== deckId));
-      if (deleteLinkedMatches) {
-        setRealMatches((prev) => prev.filter((m) => m.deckId !== deckId));
-      }
-      return;
-    }
-    setDemoDecks((prev) => prev.filter((d) => d.id !== deckId));
-    setDemoVersions((prev) => prev.filter((v) => v.deckId !== deckId));
+    await deleteDeck(user.id, deckId, deleteLinkedMatches);
+    setDecks((prev) => prev.filter((d) => d.id !== deckId));
+    setVersions((prev) => prev.filter((v) => v.deckId !== deckId));
+    setMatchupPlans((prev) => prev.filter((p) => p.deckId !== deckId));
     if (deleteLinkedMatches) {
-      setDemoMatches((prev) => prev.filter((m) => m.deckId !== deckId));
+      setMatches((prev) => prev.filter((m) => m.deckId !== deckId));
     }
   };
 
@@ -254,122 +200,110 @@ function DeckLabWorkspace() {
     versionId: string,
     payload: UpdateVersionInput,
   ) => {
-    if (isAuthenticated && user) {
-      const updated = await updateDeckVersion(user.id, versionId, payload);
-      setRealVersions((prev) =>
-        prev.map((v) => (v.id === versionId ? updated : v)),
-      );
-      return;
-    }
-    setDemoVersions((prev) =>
-      prev.map((v) => (v.id === versionId ? { ...v, ...payload } : v)),
+    const updated = await updateDeckVersion(user.id, versionId, payload);
+    setVersions((prev) =>
+      prev.map((v) => (v.id === versionId ? updated : v)),
     );
   };
 
   const handleDeleteVersion = async (versionId: string) => {
-    if (isAuthenticated && user) {
-      await deleteDeckVersion(user.id, versionId);
-      setRealVersions((prev) => prev.filter((v) => v.id !== versionId));
-      return;
-    }
-    setDemoVersions((prev) => prev.filter((v) => v.id !== versionId));
+    await deleteDeckVersion(user.id, versionId);
+    setVersions((prev) => prev.filter((v) => v.id !== versionId));
   };
 
   const handleCreateArchetype = async (name: string): Promise<Archetype> => {
-    if (isAuthenticated && user) {
-      const created = await createArchetype(user.id, name);
-      setRealArchetypes((prev) => [...prev, created]);
-      return created;
-    }
-
-    const created: Archetype = {
-      id: `arch-local-${Date.now()}`,
-      name,
-      isUnknown: false,
-    };
-    setDemoArchetypes((prev) => [...prev, created]);
+    const created = await createArchetype(user.id, name);
+    setArchetypes((prev) => [...prev, created]);
     return created;
+  };
+
+  const handleUpdateArchetype = async (
+    archetypeId: string,
+    name: string,
+  ): Promise<Archetype> => {
+    const updated = await updateArchetype(user.id, archetypeId, name);
+    setArchetypes((prev) =>
+      prev.map((a) => (a.id === archetypeId ? updated : a)),
+    );
+    return updated;
+  };
+
+  const handleDeleteArchetype = async (archetypeId: string): Promise<void> => {
+    await deleteArchetype(user.id, archetypeId);
+    setArchetypes((prev) => prev.filter((a) => a.id !== archetypeId));
   };
 
   const handleSubmitMatch = async (
     input: MatchInput,
     editingId?: string,
   ): Promise<void> => {
-    if (isAuthenticated && user) {
-      if (editingId) {
-        const updated = await updateMatch(user.id, editingId, input);
-        setRealMatches((prev) =>
-          prev.map((m) => (m.id === editingId ? updated : m)),
-        );
-      } else {
-        const created = await createMatch(user.id, input);
-        setRealMatches((prev) => [created, ...prev]);
-      }
-      return;
-    }
-
     if (editingId) {
-      setDemoMatches((prev) =>
-        prev.map((m) =>
-          m.id === editingId
-            ? {
-                ...m,
-                ...input,
-              }
-            : m,
-        ),
+      const updated = await updateMatch(user.id, editingId, input);
+      setMatches((prev) =>
+        prev.map((m) => (m.id === editingId ? updated : m)),
       );
-      return;
+    } else {
+      const created = await createMatch(user.id, input);
+      setMatches((prev) => [created, ...prev]);
     }
-
-    const created: MatchRecord = {
-      ...input,
-      id: `m-local-${Date.now()}`,
-      isDemo: true,
-    };
-    setShowDemoData(true);
-    setDemoMatches((prev) => [created, ...prev]);
   };
 
   const handleDeleteMatch = async (matchId: string): Promise<void> => {
-    if (isAuthenticated && user) {
-      await deleteMatch(user.id, matchId);
-      setRealMatches((prev) => prev.filter((m) => m.id !== matchId));
-      return;
-    }
-    setDemoMatches((prev) => prev.filter((m) => m.id !== matchId));
+    await deleteMatch(user.id, matchId);
+    setMatches((prev) => prev.filter((m) => m.id !== matchId));
+  };
+
+  const handleSaveMatchupPlan = async (input: UpsertMatchupPlanInput) => {
+    const saved = await upsertMatchupPlan(user.id, input);
+    setMatchupPlans((prev) => {
+      const exists = prev.some((p) => p.id === saved.id);
+      if (exists) {
+        return prev.map((p) => (p.id === saved.id ? saved : p));
+      }
+      return [saved, ...prev];
+    });
+  };
+
+  const handleDeleteMatchupPlan = async (planId: string) => {
+    await deleteMatchupPlan(user.id, planId);
+    setMatchupPlans((prev) => prev.filter((p) => p.id !== planId));
+  };
+
+  const handleOpenHistoryForMatchup = (
+    deckId: string,
+    opponentArchetypeId: string,
+  ) => {
+    setFilters((prev) => ({
+      ...prev,
+      deckId,
+      deckVersionId: 'all',
+      opponentArchetypeId,
+    }));
+    setCurrentPage('history');
   };
 
   const handleConfirmPrototypeImport = async (data: PrototypeImportData) => {
-    if (!user) {
-      throw new Error('Entre na sua conta antes de importar registros.');
-    }
-    const result = await importPrototypeToAccount(
-      user.id,
-      data,
-      realArchetypes,
-    );
+    const result = await importPrototypeToAccount(user.id, data, archetypes);
     await loadAccountData();
     return result;
   };
 
-  const showLoadingState =
-    isAuthenticated && loadingWorkspace && currentPage !== 'account';
+  const showLoadingState = loadingWorkspace && currentPage !== 'account';
 
   return (
     <AppShell
       currentPage={currentPage}
       onNavigate={handleNavigate}
       onOpenNewMatch={handleOpenNewMatch}
-      showDemoData={showDemoData}
-      onToggleDemoData={handleToggleDemoData}
     >
-      {workspaceError && isAuthenticated && (
+      {workspaceError && (
         <div
           role="alert"
-          className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+          className="mb-6 rounded-xl border border-red-200 dark:border-red-900/70 bg-red-50 dark:bg-red-950/50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
         >
-          <p className="text-sm text-red-800">{workspaceError}</p>
+          <p className="text-sm text-red-800 dark:text-red-300">
+            {workspaceError}
+          </p>
           <Button
             variant="secondary"
             size="sm"
@@ -382,23 +316,23 @@ function DeckLabWorkspace() {
 
       {showLoadingState ? (
         <div className="space-y-4" aria-busy="true" aria-live="polite">
-          <div className="h-8 w-56 rounded-lg bg-slate-200 animate-pulse" />
+          <div className="h-8 w-56 rounded-lg bg-slate-200 dark:bg-slate-800 animate-pulse" />
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="h-28 rounded-xl bg-white border border-slate-200 animate-pulse" />
-            <div className="h-28 rounded-xl bg-white border border-slate-200 animate-pulse" />
-            <div className="h-28 rounded-xl bg-white border border-slate-200 animate-pulse" />
-            <div className="h-28 rounded-xl bg-white border border-slate-200 animate-pulse" />
+            <div className="h-28 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 animate-pulse" />
+            <div className="h-28 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 animate-pulse" />
+            <div className="h-28 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 animate-pulse" />
+            <div className="h-28 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 animate-pulse" />
           </div>
-          <div className="h-56 rounded-xl bg-white border border-slate-200 animate-pulse" />
+          <div className="h-56 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 animate-pulse" />
         </div>
       ) : (
         <>
           {currentPage === 'dashboard' && (
             <DashboardPage
-              decks={activeDecks}
-              versions={activeVersions}
-              archetypes={activeArchetypes}
-              matches={activeMatches}
+              decks={decks}
+              versions={versions}
+              archetypes={archetypes}
+              matches={matches}
               filters={filters}
               onChangeFilters={setFilters}
               onResetFilters={handleResetFilters}
@@ -410,9 +344,9 @@ function DeckLabWorkspace() {
 
           {currentPage === 'decks' && (
             <DecksPage
-              decks={activeDecks}
-              versions={activeVersions}
-              matches={activeMatches}
+              decks={decks}
+              versions={versions}
+              matches={matches}
               onCreateDeck={handleCreateDeck}
               onUpdateDeck={handleUpdateDeck}
               onDeleteDeck={handleDeleteDeck}
@@ -422,12 +356,26 @@ function DeckLabWorkspace() {
             />
           )}
 
+          {currentPage === 'training' && (
+            <TrainingPage
+              decks={decks}
+              archetypes={archetypes}
+              matches={matches}
+              matchupPlans={matchupPlans}
+              trainingSchemaReady={trainingSchemaReady}
+              onSavePlan={handleSaveMatchupPlan}
+              onDeletePlan={handleDeleteMatchupPlan}
+              onOpenHistoryForMatchup={handleOpenHistoryForMatchup}
+              onOpenNewMatch={handleOpenNewMatch}
+            />
+          )}
+
           {currentPage === 'history' && (
             <HistoryPage
-              decks={activeDecks}
-              versions={activeVersions}
-              archetypes={activeArchetypes}
-              matches={activeMatches}
+              decks={decks}
+              versions={versions}
+              archetypes={archetypes}
+              matches={matches}
               filters={filters}
               onChangeFilters={setFilters}
               onResetFilters={handleResetFilters}
@@ -438,7 +386,15 @@ function DeckLabWorkspace() {
           )}
 
           {currentPage === 'account' && (
-            <AccountPage onOpenImportModal={() => setIsImportOpen(true)} />
+            <AccountPage
+              archetypes={archetypes}
+              matches={matches}
+              matchupPlans={matchupPlans}
+              onCreateArchetype={handleCreateArchetype}
+              onUpdateArchetype={handleUpdateArchetype}
+              onDeleteArchetype={handleDeleteArchetype}
+              onOpenImportModal={() => setIsImportOpen(true)}
+            />
           )}
         </>
       )}
@@ -449,10 +405,10 @@ function DeckLabWorkspace() {
           setIsNewMatchOpen(false);
           setEditingMatch(null);
         }}
-        decks={activeDecks}
-        versions={activeVersions}
-        archetypes={activeArchetypes}
-        recentMatches={activeMatches}
+        decks={decks}
+        versions={versions}
+        archetypes={archetypes}
+        recentMatches={matches}
         editingMatch={editingMatch}
         onCreateArchetype={handleCreateArchetype}
         onSubmitMatch={handleSubmitMatch}
@@ -469,8 +425,10 @@ function DeckLabWorkspace() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <DeckLabWorkspace />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <DeckLabWorkspace />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

@@ -12,13 +12,13 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-blue-700 text-white border border-blue-700 hover:bg-blue-800 active:bg-blue-900',
+    'bg-blue-700 text-white border border-blue-700 hover:bg-blue-800 active:bg-blue-900 dark:bg-blue-600 dark:border-blue-600 dark:hover:bg-blue-500 dark:active:bg-blue-700',
   secondary:
-    'bg-white text-slate-900 border border-slate-300 hover:bg-slate-50 active:bg-slate-100',
+    'bg-white text-slate-900 border border-slate-300 hover:bg-slate-50 active:bg-slate-100 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:hover:bg-slate-800 dark:active:bg-slate-800/80',
   ghost:
-    'bg-transparent text-slate-700 border border-transparent hover:bg-slate-100 active:bg-slate-200',
+    'bg-transparent text-slate-700 border border-transparent hover:bg-slate-100 active:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800 dark:active:bg-slate-700',
   danger:
-    'bg-red-700 text-white border border-red-700 hover:bg-red-800 active:bg-red-900',
+    'bg-red-700 text-white border border-red-700 hover:bg-red-800 active:bg-red-900 dark:bg-red-600 dark:border-red-600 dark:hover:bg-red-500 dark:active:bg-red-700',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

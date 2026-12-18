@@ -55,7 +55,7 @@ export function MatchFiltersBar({
     filters.opponentArchetypeId !== 'all';
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-4">
+    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <FormField id="filter-deck" label="Deck" required>
           <Select
@@ -165,7 +165,9 @@ export function MatchFiltersBar({
 
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 pt-1">
         <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-slate-800">Ambiente</span>
+          <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
+            Ambiente
+          </span>
           <SegmentedControl
             ariaLabel="Filtrar por ambiente"
             value={filters.environment}
@@ -206,7 +208,7 @@ export function MatchFiltersBar({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs text-slate-500">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
         {typeof resultCount === 'number' ? (
           <span className="font-mono tabular-nums">
             {resultCount}{' '}
@@ -220,7 +222,7 @@ export function MatchFiltersBar({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 hover:text-blue-900 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-blue-700"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-400"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Limpar filtros</span>

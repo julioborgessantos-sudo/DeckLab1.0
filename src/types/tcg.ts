@@ -1,4 +1,4 @@
-export type AppPage = 'dashboard' | 'decks' | 'history' | 'account';
+export type AppPage = 'dashboard' | 'decks' | 'training' | 'history' | 'account';
 
 export type MatchResult = 'win' | 'loss' | 'draw';
 
@@ -10,6 +10,7 @@ export interface Archetype {
   id: string;
   name: string;
   isUnknown?: boolean;
+  isCustom?: boolean;
 }
 
 export interface Deck {
@@ -38,7 +39,26 @@ export interface MatchRecord {
   environment: MatchEnvironment;
   turnOrder: TurnOrder;
   notes?: string;
-  isDemo: boolean;
+}
+
+export interface MatchupPlan {
+  id: string;
+  deckId: string;
+  opponentArchetypeId: string;
+  targetGames: number;
+  gameplanFirst?: string;
+  gameplanSecond?: string;
+  keyCards?: string;
+  updatedAt: string;
+}
+
+export interface UpsertMatchupPlanInput {
+  deckId: string;
+  opponentArchetypeId: string;
+  targetGames: number;
+  gameplanFirst?: string;
+  gameplanSecond?: string;
+  keyCards?: string;
 }
 
 export interface SummaryStats {

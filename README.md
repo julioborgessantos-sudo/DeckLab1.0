@@ -32,9 +32,9 @@ npm install
 ## 2. Configuração do Supabase e migrações
 
 1. Crie um projeto no painel do Supabase.
-2. Acesse **SQL Editor → New query**, cole o conteúdo de:
+2. Acesse **SQL Editor → New query**, cole e execute em ordem o conteúdo de:
    - `supabase/migrations/202612180001_initial_schema.sql`
-   e execute com **Run**.
+   - `supabase/migrations/202612180002_training_journal.sql`
 3. Acesse **Authentication → Providers → Email** e garanta que o login por e-mail esteja habilitado.
    - *(Opcional para testes locais)*: se quiser cadastrar contas de teste sem confirmar e-mail, desative temporariamente **Confirm email**.
 4. Acesse **Project Settings → Data API** (ou **API**) e copie:

@@ -79,7 +79,7 @@ export function PrototypeImportModal({
       <div className="space-y-4">
         {resultSummary ? (
           <div className="space-y-4">
-            <p className="text-sm text-emerald-800" role="status">
+            <p className="text-sm text-emerald-800 dark:text-emerald-300" role="status">
               {resultSummary}
             </p>
             <Button variant="primary" fullWidth onClick={onClose}>
@@ -88,8 +88,8 @@ export function PrototypeImportModal({
           </div>
         ) : preview ? (
           <div className="space-y-4">
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700 space-y-1">
-              <p className="font-semibold text-slate-900">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3.5 text-xs text-slate-700 dark:text-slate-300 space-y-1">
+              <p className="font-semibold text-slate-900 dark:text-slate-100">
                 Origem: {preview.sourceLabel}
               </p>
               <p className="font-mono tabular-nums">
@@ -101,19 +101,19 @@ export function PrototypeImportModal({
 
             {preview.decks.length > 0 && (
               <div className="space-y-1.5">
-                <p className="text-xs font-medium text-slate-700">
+                <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
                   Decks encontrados
                 </p>
-                <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 text-xs">
+                <ul className="divide-y divide-slate-200 dark:divide-slate-800 rounded-lg border border-slate-200 dark:border-slate-800 text-xs">
                   {preview.decks.slice(0, 5).map((deck) => (
                     <li
                       key={deck.legacyId}
                       className="px-3 py-2 flex items-center justify-between gap-2"
                     >
-                      <span className="font-medium text-slate-900 truncate">
+                      <span className="font-medium text-slate-900 dark:text-slate-100 truncate">
                         {deck.name}
                       </span>
-                      <span className="text-slate-500 whitespace-nowrap">
+                      <span className="text-slate-500 dark:text-slate-400 whitespace-nowrap">
                         {deck.versions.length} versão(ões)
                       </span>
                     </li>
@@ -124,19 +124,19 @@ export function PrototypeImportModal({
 
             {preview.matches.length > 0 && (
               <div className="space-y-1.5">
-                <p className="text-xs font-medium text-slate-700">
+                <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
                   Prévia de partidas ({preview.matches.length})
                 </p>
-                <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 text-xs max-h-40 overflow-y-auto">
+                <ul className="divide-y divide-slate-200 dark:divide-slate-800 rounded-lg border border-slate-200 dark:border-slate-800 text-xs max-h-40 overflow-y-auto">
                   {preview.matches.slice(0, 8).map((match) => (
                     <li
                       key={match.legacyId}
                       className="px-3 py-2 flex items-center justify-between gap-2"
                     >
-                      <span className="text-slate-800 truncate">
+                      <span className="text-slate-800 dark:text-slate-200 truncate">
                         vs {match.opponentArchetypeName}
                       </span>
-                      <span className="text-slate-500 font-mono whitespace-nowrap">
+                      <span className="text-slate-500 dark:text-slate-400 font-mono whitespace-nowrap">
                         {formatDateBR(match.playedAt)} ·{' '}
                         {formatResultLabel(match.result)}
                       </span>
@@ -147,7 +147,7 @@ export function PrototypeImportModal({
             )}
 
             {errorMessage && (
-              <p className="text-xs text-red-700" role="alert">
+              <p className="text-xs text-red-700 dark:text-red-400" role="alert">
                 {errorMessage}
               </p>
             )}
@@ -171,7 +171,7 @@ export function PrototypeImportModal({
           </div>
         ) : (
           <div className="space-y-4">
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               Nenhum registro automático do protótipo foi detectado no
               armazenamento local deste navegador. Se você tiver um JSON
               exportado de uma sessão anterior, cole abaixo para revisar antes
@@ -189,7 +189,7 @@ export function PrototypeImportModal({
             </FormField>
 
             {errorMessage && (
-              <p className="text-xs text-red-700" role="alert">
+              <p className="text-xs text-red-700 dark:text-red-400" role="alert">
                 {errorMessage}
               </p>
             )}

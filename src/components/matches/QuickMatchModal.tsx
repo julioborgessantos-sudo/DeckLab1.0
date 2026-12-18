@@ -12,6 +12,7 @@ import type {
 } from '../../types/tcg';
 import { formatDateBR, formatResultLabel } from '../../utils/formatters';
 import { Button } from '../ui/Button';
+import { DeckSprites } from '../ui/DeckSprites';
 import { FormField, Input, Select, Textarea } from '../ui/FormField';
 import { ModalSheet } from '../ui/ModalSheet';
 import { SegmentedControl } from '../ui/SegmentedControl';
@@ -251,7 +252,7 @@ export function QuickMatchModal({
       }
     >
       {decks.length === 0 ? (
-        <div className="py-4 text-sm text-slate-600 space-y-4">
+        <div className="py-4 text-sm text-slate-600 dark:text-slate-300 space-y-4">
           <p>
             Cadastre pelo menos um deck na aba <strong>Meus decks</strong> antes
             de registrar uma partida.
@@ -336,10 +337,10 @@ export function QuickMatchModal({
             <div className="flex items-center justify-between gap-2">
               <label
                 htmlFor="match-opponent"
-                className="text-sm font-medium text-slate-800"
+                className="text-sm font-medium text-slate-800 dark:text-slate-200"
               >
                 Arquétipo adversário
-                <span className="text-red-700 ml-0.5" aria-hidden="true">
+                <span className="text-red-700 dark:text-red-400 ml-0.5" aria-hidden="true">
                   *
                 </span>
               </label>
@@ -351,7 +352,7 @@ export function QuickMatchModal({
                     setAddingArchetype((prev) => !prev);
                     setErrorMessage('');
                   }}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:text-blue-900 cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-700"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-400"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{addingArchetype ? 'Cancelar' : 'Novo arquétipo'}</span>
@@ -377,21 +378,37 @@ export function QuickMatchModal({
                 </Button>
               </div>
             ) : (
-              <Select
-                id="match-opponent"
-                value={opponentArchetypeId}
-                onChange={(e) => {
-                  setOpponentArchetypeId(e.target.value);
-                  setDuplicateWarning(false);
-                }}
-                required
-              >
-                {sortedArchetypes.map((arch) => (
-                  <option key={arch.id} value={arch.id}>
-                    {arch.name}
-                  </option>
-                ))}
-              </Select>
+              <div className="flex items-center gap-2.5">
+                {(() => {
+                  const selectedArch = sortedArchetypes.find(
+                    (a) => a.id === opponentArchetypeId,
+                  );
+                  return selectedArch ? (
+                    <DeckSprites
+                      name={selectedArch.name}
+                      isUnknown={selectedArch.isUnknown}
+                      size="sm"
+                    />
+                  ) : null;
+                })()}
+                <div className="flex-1 min-w-0">
+                  <Select
+                    id="match-opponent"
+                    value={opponentArchetypeId}
+                    onChange={(e) => {
+                      setOpponentArchetypeId(e.target.value);
+                      setDuplicateWarning(false);
+                    }}
+                    required
+                  >
+                    {sortedArchetypes.map((arch) => (
+                      <option key={arch.id} value={arch.id}>
+                        {arch.name}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              </div>
             )}
           </div>
 
@@ -444,7 +461,7 @@ export function QuickMatchModal({
           {duplicateWarning && (
             <div
               role="alert"
-              className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 space-y-2"
+              className="rounded-lg border border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/50 p-3 text-xs text-amber-900 dark:text-amber-200 space-y-2"
             >
               <p className="font-medium">
                 Já existe uma partida idêntica registrada em{' '}
@@ -463,7 +480,7 @@ export function QuickMatchModal({
           )}
 
           {errorMessage && (
-            <p className="text-xs text-red-700" role="alert">
+            <p className="text-xs text-red-700 dark:text-red-400" role="alert">
               {errorMessage}
             </p>
           )}

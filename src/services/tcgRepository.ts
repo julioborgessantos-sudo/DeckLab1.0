@@ -9,10 +9,12 @@ import type {
   MatchInput,
   MatchRecord,
   MatchResult,
+  MatchupPlan,
   PrototypeImportData,
   TurnOrder,
   UpdateDeckInput,
   UpdateVersionInput,
+  UpsertMatchupPlanInput,
 } from '../types/tcg';
 
 interface DbArchetypeRow {
@@ -85,8 +87,19 @@ function mapMatch(row: DbMatchRow): MatchRecord {
     environment: row.environment,
     turnOrder: row.turn_order ?? null,
     notes: row.notes ?? undefined,
-    isDemo: false,
   };
+}
+
+interface DbMatchupPlanRow {
+  id: string;
+  user_id: string;
+  deck_id: string;
+  opponent_archetype_id: string;
+  target_games: number;
+  gameplan_first: string | null;
+  gameplan_second: string | null;
+  key_cards: string | null;
+  updated_at: string;
 }
 
 function mapArchetype(row: DbArchetypeRow): Archetype {
@@ -94,7 +107,38 @@ function mapArchetype(row: DbArchetypeRow): Archetype {
     id: row.id,
     name: row.name,
     isUnknown: row.is_unknown,
+    isCustom: row.user_id !== null,
   };
+}
+
+function mapMatchupPlan(row: DbMatchupPlanRow): MatchupPlan {
+  return {
+    id: row.id,
+    deckId: row.deck_id,
+    opponentArchetypeId: row.opponent_archetype_id,
+    targetGames: row.target_games,
+    gameplanFirst: row.gameplan_first ?? undefined,
+    gameplanSecond: row.gameplan_second ?? undefined,
+    keyCards: row.key_cards ?? undefined,
+    updatedAt: row.updated_at.slice(0, 10),
+  };
+}
+
+function isMissingTrainingTableError(error: {
+  code?: string;
+  message?: string;
+} | null): boolean {
+  if (!error) return false;
+  if (error.code === '42P01' || error.code === 'PGRST205') {
+    return true;
+  }
+  const msg = (error.message ?? '').toLowerCase();
+  return (
+    msg.includes('matchup_plans') &&
+    (msg.includes('does not exist') ||
+      msg.includes('schema cache') ||
+      msg.includes('could not find the table'))
+  );
 }
 
 function translateDbError(error: { code?: string; message?: string }): string {
@@ -122,10 +166,12 @@ export async function fetchUserWorkspaceData(userId: string): Promise<{
   decks: Deck[];
   versions: DeckVersion[];
   matches: MatchRecord[];
+  matchupPlans: MatchupPlan[];
+  trainingSchemaReady: boolean;
 }> {
   const client = requireClient();
 
-  const [archRes, decksRes, versionsRes, matchesRes] = await Promise.all([
+  const [archRes, decksRes, versionsRes, matchesRes, plansRes] = await Promise.all([
     client
       .from('archetypes')
       .select('id, user_id, name, is_unknown')
@@ -149,6 +195,13 @@ export async function fetchUserWorkspaceData(userId: string): Promise<{
       .eq('user_id', userId)
       .order('played_at', { ascending: false })
       .order('created_at', { ascending: false }),
+    client
+      .from('matchup_plans')
+      .select(
+        'id, user_id, deck_id, opponent_archetype_id, target_games, gameplan_first, gameplan_second, key_cards, updated_at',
+      )
+      .eq('user_id', userId)
+      .order('updated_at', { ascending: false }),
   ]);
 
   if (archRes.error) throw new Error(translateDbError(archRes.error));
@@ -156,11 +209,28 @@ export async function fetchUserWorkspaceData(userId: string): Promise<{
   if (versionsRes.error) throw new Error(translateDbError(versionsRes.error));
   if (matchesRes.error) throw new Error(translateDbError(matchesRes.error));
 
+  let trainingSchemaReady = true;
+  let matchupPlans: MatchupPlan[] = [];
+
+  if (plansRes.error) {
+    if (isMissingTrainingTableError(plansRes.error)) {
+      trainingSchemaReady = false;
+    } else {
+      throw new Error(translateDbError(plansRes.error));
+    }
+  } else {
+    matchupPlans = ((plansRes.data ?? []) as DbMatchupPlanRow[]).map(
+      mapMatchupPlan,
+    );
+  }
+
   return {
     archetypes: ((archRes.data ?? []) as DbArchetypeRow[]).map(mapArchetype),
     decks: ((decksRes.data ?? []) as DbDeckRow[]).map(mapDeck),
     versions: ((versionsRes.data ?? []) as DbVersionRow[]).map(mapVersion),
     matches: ((matchesRes.data ?? []) as DbMatchRow[]).map(mapMatch),
+    matchupPlans,
+    trainingSchemaReady,
   };
 }
 
@@ -368,6 +438,57 @@ export async function createArchetype(
   return mapArchetype(data as DbArchetypeRow);
 }
 
+export async function updateArchetype(
+  userId: string,
+  archetypeId: string,
+  name: string,
+): Promise<Archetype> {
+  const client = requireClient();
+  const normalized = name.trim();
+
+  if (!normalized) {
+    throw new Error('Informe o nome do arquétipo.');
+  }
+
+  const { data, error } = await client
+    .from('archetypes')
+    .update({ name: normalized })
+    .eq('id', archetypeId)
+    .eq('user_id', userId)
+    .eq('is_unknown', false)
+    .select('id, user_id, name, is_unknown')
+    .single();
+
+  if (error || !data) {
+    throw new Error(translateDbError(error ?? {}));
+  }
+
+  return mapArchetype(data as DbArchetypeRow);
+}
+
+export async function deleteArchetype(
+  userId: string,
+  archetypeId: string,
+): Promise<void> {
+  const client = requireClient();
+
+  const { error } = await client
+    .from('archetypes')
+    .delete()
+    .eq('id', archetypeId)
+    .eq('user_id', userId)
+    .eq('is_unknown', false);
+
+  if (error) {
+    if (error.code === '23503') {
+      throw new Error(
+        'Este arquétipo já está vinculado a partidas ou planos de treino. Reatribua esses registros antes de excluí-lo.',
+      );
+    }
+    throw new Error(translateDbError(error));
+  }
+}
+
 export async function createMatch(
   userId: string,
   input: MatchInput,
@@ -445,6 +566,66 @@ export async function deleteMatch(
     .eq('user_id', userId);
 
   if (error) {
+    throw new Error(translateDbError(error));
+  }
+}
+
+export async function upsertMatchupPlan(
+  userId: string,
+  input: UpsertMatchupPlanInput,
+): Promise<MatchupPlan> {
+  const client = requireClient();
+  const safeTarget = Math.max(1, Math.min(200, Math.floor(input.targetGames || 10)));
+
+  const { data, error } = await client
+    .from('matchup_plans')
+    .upsert(
+      {
+        user_id: userId,
+        deck_id: input.deckId,
+        opponent_archetype_id: input.opponentArchetypeId,
+        target_games: safeTarget,
+        gameplan_first: input.gameplanFirst?.trim() || null,
+        gameplan_second: input.gameplanSecond?.trim() || null,
+        key_cards: input.keyCards?.trim() || null,
+      },
+      { onConflict: 'user_id,deck_id,opponent_archetype_id' },
+    )
+    .select(
+      'id, user_id, deck_id, opponent_archetype_id, target_games, gameplan_first, gameplan_second, key_cards, updated_at',
+    )
+    .single();
+
+  if (error || !data) {
+    if (isMissingTrainingTableError(error)) {
+      throw new Error(
+        'Execute a migração supabase/migrations/202612180002_training_journal.sql no SQL Editor do Supabase para salvar planos de matchup.',
+      );
+    }
+    throw new Error(translateDbError(error ?? {}));
+  }
+
+  return mapMatchupPlan(data as DbMatchupPlanRow);
+}
+
+export async function deleteMatchupPlan(
+  userId: string,
+  planId: string,
+): Promise<void> {
+  const client = requireClient();
+
+  const { error } = await client
+    .from('matchup_plans')
+    .delete()
+    .eq('id', planId)
+    .eq('user_id', userId);
+
+  if (error) {
+    if (isMissingTrainingTableError(error)) {
+      throw new Error(
+        'Execute a migração supabase/migrations/202612180002_training_journal.sql no SQL Editor do Supabase antes de gerenciar planos.',
+      );
+    }
     throw new Error(translateDbError(error));
   }
 }
