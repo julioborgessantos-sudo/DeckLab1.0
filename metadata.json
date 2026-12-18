@@ -1,0 +1,6 @@
+{
+  "name": "Deck Lab",
+  "description": "Diário de treino e análise de desempenho para jogadores de Pokémon TCG.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
