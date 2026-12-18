@@ -17,6 +17,11 @@ export function ModalSheet({
   children,
 }: ModalSheetProps) {
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -25,11 +30,11 @@ export function ModalSheet({
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    panelRef.current?.focus();
+    panelRef.current?.focus({ preventScroll: true });
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        onClose();
+        onCloseRef.current();
       }
     };
 
@@ -39,7 +44,7 @@ export function ModalSheet({
       document.body.style.overflow = previousOverflow;
       previouslyFocused?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
