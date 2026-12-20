@@ -104,6 +104,11 @@ export function DashboardPage({
     [decks],
   );
 
+  const versionCardListMap = useMemo(
+    () => new Map(versions.map((v) => [v.id, v.cardList])),
+    [versions],
+  );
+
   const unknownArchetype = useMemo(
     () => archetypes.find((a) => a.isUnknown),
     [archetypes],
@@ -181,6 +186,7 @@ export function DashboardPage({
           <DeckSprites
             name={row.deckName}
             archetype={deckArchetypeMap.get(row.deckId)}
+            cardList={versionCardListMap.get(row.versionId)}
             size="sm"
           />
           <div className="min-w-0">
@@ -640,6 +646,7 @@ export function DashboardPage({
                     <DeckSprites
                       name={row.deckName}
                       archetype={deckArchetypeMap.get(row.deckId)}
+                      cardList={versionCardListMap.get(row.versionId)}
                       size="sm"
                     />
                     <div className="min-w-0">

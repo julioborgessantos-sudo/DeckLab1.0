@@ -30,6 +30,7 @@ interface BattleLogModalProps {
   match: MatchRecord | null;
   deckName: string;
   deckArchetype?: string;
+  deckCardList?: string;
   versionName: string;
   opponentName: string;
   opponentIsUnknown?: boolean;
@@ -61,6 +62,7 @@ export function BattleLogModal({
   match,
   deckName,
   deckArchetype,
+  deckCardList,
   versionName,
   opponentName,
   opponentIsUnknown = false,
@@ -151,6 +153,7 @@ export function BattleLogModal({
                 <DeckSprites
                   name={deckName}
                   archetype={deckArchetype ?? selfStats?.inferredArchetype}
+                  cardList={deckCardList}
                   size="md"
                 />
                 <div className="min-w-0">

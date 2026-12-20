@@ -394,6 +394,7 @@ export function DecksPage({
                     <DeckSprites
                       name={deck.name}
                       archetype={deck.archetype}
+                      cardList={deckVersions[0]?.cardList}
                       size="md"
                     />
                     <div className="min-w-0">
@@ -604,6 +605,24 @@ export function DecksPage({
         }
       >
         <form onSubmit={handleSaveDeckSubmit} noValidate className="space-y-4">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 px-3.5 py-2.5 flex items-center gap-3">
+            <DeckSprites
+              name={deckName}
+              archetype={deckArchetype}
+              cardList={cardList}
+              size="md"
+            />
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-slate-900 dark:text-slate-100 truncate">
+                {deckName.trim() || 'Prévia do ícone pixelado'}
+              </p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                {deckArchetype.trim() ||
+                  'Detectado pelo arquétipo, nome ou lista'}
+              </p>
+            </div>
+          </div>
+
           <FormField id="new-deck-name" label="Nome do deck" required>
             <Input
               id="new-deck-name"

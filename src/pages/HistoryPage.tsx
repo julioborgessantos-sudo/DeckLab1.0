@@ -80,6 +80,10 @@ export function HistoryPage({
     () => new Map(versions.map((v) => [v.id, v.name])),
     [versions],
   );
+  const versionCardListMap = useMemo(
+    () => new Map(versions.map((v) => [v.id, v.cardList])),
+    [versions],
+  );
   const archetypeRecordMap = useMemo(
     () => new Map(archetypes.map((a) => [a.id, a])),
     [archetypes],
@@ -139,6 +143,7 @@ export function HistoryPage({
             <DeckSprites
               name={deck?.name ?? 'Deck removido'}
               archetype={deck?.archetype}
+              cardList={versionCardListMap.get(row.deckVersionId)}
               size="sm"
             />
             <div className="min-w-0">
@@ -336,13 +341,27 @@ export function HistoryPage({
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 min-w-0">
-                  <DeckSprites
-                    name={oppName}
-                    isUnknown={oppArch?.isUnknown ?? !oppArch}
-                    size="sm"
-                  />
+                  <div className="flex items-center gap-1 shrink-0">
+                    <DeckSprites
+                      name={deck?.name ?? 'Deck'}
+                      archetype={deck?.archetype}
+                      cardList={versionCardListMap.get(row.deckVersionId)}
+                      size="sm"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="text-[10px] font-semibold text-slate-400 dark:text-slate-500"
+                    >
+                      vs
+                    </span>
+                    <DeckSprites
+                      name={oppName}
+                      isUnknown={oppArch?.isUnknown ?? !oppArch}
+                      size="sm"
+                    />
+                  </div>
                   <p className="font-medium text-slate-900 dark:text-slate-100 truncate">
-                    vs {oppName}
+                    {deck?.name ?? 'Deck'} vs {oppName}
                   </p>
                 </div>
                 <span
@@ -442,6 +461,11 @@ export function HistoryPage({
         match={matchToViewLog}
         deckName={viewLogDeck?.name ?? 'Deck removido'}
         deckArchetype={viewLogDeck?.archetype}
+        deckCardList={
+          matchToViewLog
+            ? versionCardListMap.get(matchToViewLog.deckVersionId)
+            : undefined
+        }
         versionName={
           matchToViewLog
             ? (versionMap.get(matchToViewLog.deckVersionId) ?? 'Versão')

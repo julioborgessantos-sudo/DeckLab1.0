@@ -686,18 +686,36 @@ export function QuickMatchModal({
           </div>
 
           <FormField id="match-deck" label="Seu deck" required>
-            <Select
-              id="match-deck"
-              value={deckId}
-              onChange={(e) => handleDeckChange(e.target.value)}
-              required
-            >
-              {decks.map((deck) => (
-                <option key={deck.id} value={deck.id}>
-                  {deck.name}
-                </option>
-              ))}
-            </Select>
+            <div className="flex items-center gap-2.5">
+              {(() => {
+                const selectedDeck = decks.find((d) => d.id === deckId);
+                const selectedVer = availableVersions.find(
+                  (v) => v.id === deckVersionId,
+                );
+                return selectedDeck ? (
+                  <DeckSprites
+                    name={selectedDeck.name}
+                    archetype={selectedDeck.archetype}
+                    cardList={selectedVer?.cardList}
+                    size="sm"
+                  />
+                ) : null;
+              })()}
+              <div className="flex-1 min-w-0">
+                <Select
+                  id="match-deck"
+                  value={deckId}
+                  onChange={(e) => handleDeckChange(e.target.value)}
+                  required
+                >
+                  {decks.map((deck) => (
+                    <option key={deck.id} value={deck.id}>
+                      {deck.name}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            </div>
           </FormField>
 
           <FormField

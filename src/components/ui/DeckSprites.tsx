@@ -1,5 +1,5 @@
 import { HelpCircle, Layers } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   getLimitlessSpriteUrl,
   resolveDeckSpriteSlugs,
@@ -8,6 +8,7 @@ import {
 interface DeckSpritesProps {
   name: string;
   archetype?: string;
+  cardList?: string;
   isUnknown?: boolean;
   size?: 'sm' | 'md';
 }
@@ -15,13 +16,32 @@ interface DeckSpritesProps {
 function SpriteThumb({
   slug,
   sizeClass,
+  hideOnError = false,
 }: {
   slug: string;
   sizeClass: string;
+  hideOnError?: boolean;
 }) {
+  const [activeSlug, setActiveSlug] = useState(slug);
   const [failed, setFailed] = useState(false);
 
+  useEffect(() => {
+    setActiveSlug(slug);
+    setFailed(false);
+  }, [slug]);
+
+  const handleImageError = () => {
+    if (activeSlug.endsWith('-mega')) {
+      setActiveSlug(activeSlug.replace(/-mega$/, ''));
+      return;
+    }
+    setFailed(true);
+  };
+
   if (failed) {
+    if (hideOnError) {
+      return null;
+    }
     return (
       <span
         aria-hidden="true"
@@ -34,12 +54,12 @@ function SpriteThumb({
 
   return (
     <img
-      src={getLimitlessSpriteUrl(slug)}
+      src={getLimitlessSpriteUrl(activeSlug)}
       alt=""
       aria-hidden="true"
       loading="lazy"
       referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
+      onError={handleImageError}
       className={`${sizeClass} object-contain pixel-sprite select-none shrink-0`}
     />
   );
@@ -48,13 +68,14 @@ function SpriteThumb({
 export function DeckSprites({
   name,
   archetype,
+  cardList,
   isUnknown = false,
   size = 'sm',
 }: DeckSpritesProps) {
   const slugs = useMemo(() => {
     if (isUnknown) return [];
-    return resolveDeckSpriteSlugs(name, archetype);
-  }, [name, archetype, isUnknown]);
+    return resolveDeckSpriteSlugs(name, archetype, cardList);
+  }, [name, archetype, cardList, isUnknown]);
 
   const sizeClass =
     size === 'md' ? 'h-8 w-8 sm:h-9 sm:w-9' : 'h-6 w-6 sm:h-7 sm:w-7';
@@ -83,8 +104,13 @@ export function DeckSprites({
 
   return (
     <span className="inline-flex items-center -space-x-1 shrink-0">
-      {slugs.map((slug) => (
-        <SpriteThumb key={slug} slug={slug} sizeClass={sizeClass} />
+      {slugs.map((slug, index) => (
+        <SpriteThumb
+          key={slug}
+          slug={slug}
+          sizeClass={sizeClass}
+          hideOnError={index > 0}
+        />
       ))}
     </span>
   );

@@ -9,6 +9,7 @@ import type {
   PeriodFilter,
   TurnOrderFilter,
 } from '../../types/tcg';
+import { DeckSprites } from '../ui/DeckSprites';
 import { FormField, Input, Select } from '../ui/FormField';
 import { SegmentedControl } from '../ui/SegmentedControl';
 
@@ -58,24 +59,39 @@ export function MatchFiltersBar({
     <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <FormField id="filter-deck" label="Deck" required>
-          <Select
-            id="filter-deck"
-            value={filters.deckId}
-            onChange={(e) =>
-              onChange({
-                ...filters,
-                deckId: e.target.value,
-                deckVersionId: 'all',
-              })
-            }
-          >
-            <option value="all">Todos os decks</option>
-            {decks.map((deck) => (
-              <option key={deck.id} value={deck.id}>
-                {deck.name}
-              </option>
-            ))}
-          </Select>
+          <div className="flex items-center gap-2">
+            {filters.deckId !== 'all' &&
+              (() => {
+                const selected = decks.find((d) => d.id === filters.deckId);
+                return selected ? (
+                  <DeckSprites
+                    name={selected.name}
+                    archetype={selected.archetype}
+                    size="sm"
+                  />
+                ) : null;
+              })()}
+            <div className="flex-1 min-w-0">
+              <Select
+                id="filter-deck"
+                value={filters.deckId}
+                onChange={(e) =>
+                  onChange({
+                    ...filters,
+                    deckId: e.target.value,
+                    deckVersionId: 'all',
+                  })
+                }
+              >
+                <option value="all">Todos os decks</option>
+                {decks.map((deck) => (
+                  <option key={deck.id} value={deck.id}>
+                    {deck.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          </div>
         </FormField>
 
         <FormField id="filter-version" label="Versão" required>

@@ -33,6 +33,10 @@ test('resolveDeckSpriteSlugs trata Paradox, Ogerpon, Mega e arquétipos especiai
   ]);
   assert.deepEqual(resolveDeckSpriteSlugs('Mega Rayquaza ex'), ['rayquaza-mega']);
   assert.deepEqual(resolveDeckSpriteSlugs('Mega Lucario ex'), ['lucario-mega']);
+  assert.deepEqual(resolveDeckSpriteSlugs('Mega Gardevoir ex'), [
+    'gardevoir-mega',
+  ]);
+  assert.deepEqual(resolveDeckSpriteSlugs('Mega Gengar ex'), ['gengar-mega']);
   assert.deepEqual(resolveDeckSpriteSlugs('Zoroark ex do N'), ['zoroark']);
   assert.deepEqual(resolveDeckSpriteSlugs('Lost Box'), ['comfey', 'sableye']);
   assert.deepEqual(resolveDeckSpriteSlugs('Ancient Box'), [
@@ -41,13 +45,29 @@ test('resolveDeckSpriteSlugs trata Paradox, Ogerpon, Mega e arquétipos especiai
   ]);
 });
 
-test('resolveDeckSpriteSlugs combina nome do deck e arquétipo sem duplicar e ignora Desconhecido', () => {
+test('resolveDeckSpriteSlugs combina nome do deck e arquétipo sem duplicar, ignora preenchimentos e usa cardList como fallback', () => {
   assert.deepEqual(resolveDeckSpriteSlugs('Dragapult Dusknoir', 'Dragapult ex'), [
     'dragapult',
   ]);
+  assert.deepEqual(resolveDeckSpriteSlugs('Dragapult / Dusknoir', 'Dragapult ex'), [
+    'dragapult',
+    'dusknoir',
+  ]);
+  assert.deepEqual(
+    resolveDeckSpriteSlugs('Meu Deck Torneio', 'Mega Lucario ex'),
+    ['lucario-mega'],
+  );
   assert.deepEqual(
     resolveDeckSpriteSlugs('Regidrago VSTAR', 'Wellspring Ogerpon'),
-    ['regidrago', 'ogerpon-wellspring'],
+    ['ogerpon-wellspring', 'regidrago'],
+  );
+  assert.deepEqual(
+    resolveDeckSpriteSlugs(
+      'Lista Secreta',
+      'Baralho Principal',
+      'Pokémon: 12\n3 Mega Lucario ex MEG 113\n4 Riolu SVI 112\n2 Lunatone MEW 74',
+    ),
+    ['lucario-mega', 'riolu'],
   );
   assert.deepEqual(resolveDeckSpriteSlugs('Desconhecido'), []);
   assert.deepEqual(resolveDeckSpriteSlugs('   '), []);

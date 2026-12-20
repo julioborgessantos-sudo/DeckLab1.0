@@ -77,6 +77,11 @@ export function TrainingPage({
   const [savingPlan, setSavingPlan] = useState(false);
   const [deletingPlan, setDeletingPlan] = useState(false);
 
+  const deckMap = useMemo(
+    () => new Map(decks.map((d) => [d.id, d])),
+    [decks],
+  );
+
   const knownArchetypes = useMemo(
     () =>
       archetypes
@@ -216,22 +221,38 @@ export function TrainingPage({
     {
       key: 'matchup',
       header: 'Confronto',
-      render: (row) => (
-        <div className="flex items-center gap-2.5 min-w-0">
-          <DeckSprites name={row.opponentArchetypeName} size="sm" />
-          <div className="min-w-0">
-            <p className="font-medium text-slate-900 dark:text-slate-100 truncate">
-              {row.deckName} vs {row.opponentArchetypeName}
-            </p>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              {row.hasPlan ? 'Plano salvo' : 'Sem plano escrito'}
-              {row.recentNotesCount > 0
-                ? ` · ${row.recentNotesCount} ${row.recentNotesCount === 1 ? 'anotação de partida' : 'anotações de partidas'}`
-                : ''}
-            </p>
+      render: (row) => {
+        const deck = deckMap.get(row.deckId);
+        return (
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex items-center gap-1 shrink-0">
+              <DeckSprites
+                name={row.deckName}
+                archetype={deck?.archetype}
+                size="sm"
+              />
+              <span
+                aria-hidden="true"
+                className="text-[10px] font-semibold text-slate-400 dark:text-slate-500"
+              >
+                vs
+              </span>
+              <DeckSprites name={row.opponentArchetypeName} size="sm" />
+            </div>
+            <div className="min-w-0">
+              <p className="font-medium text-slate-900 dark:text-slate-100 truncate">
+                {row.deckName} vs {row.opponentArchetypeName}
+              </p>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                {row.hasPlan ? 'Plano salvo' : 'Sem plano escrito'}
+                {row.recentNotesCount > 0
+                  ? ` · ${row.recentNotesCount} ${row.recentNotesCount === 1 ? 'anotação de partida' : 'anotações de partidas'}`
+                  : ''}
+              </p>
+            </div>
           </div>
-        </div>
-      ),
+        );
+      },
     },
     {
       key: 'progress',
@@ -333,18 +354,29 @@ export function TrainingPage({
         className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-end"
       >
         <FormField id="training-deck-filter" label="Deck em análise">
-          <Select
-            id="training-deck-filter"
-            value={deckFilterId}
-            onChange={(e) => setDeckFilterId(e.target.value)}
-          >
-            <option value="all">Todos os decks</option>
-            {decks.map((deck) => (
-              <option key={deck.id} value={deck.id}>
-                {deck.name}
-              </option>
-            ))}
-          </Select>
+          <div className="flex items-center gap-2">
+            {deckFilterId !== 'all' && deckMap.get(deckFilterId) && (
+              <DeckSprites
+                name={deckMap.get(deckFilterId)!.name}
+                archetype={deckMap.get(deckFilterId)!.archetype}
+                size="sm"
+              />
+            )}
+            <div className="flex-1 min-w-0">
+              <Select
+                id="training-deck-filter"
+                value={deckFilterId}
+                onChange={(e) => setDeckFilterId(e.target.value)}
+              >
+                <option value="all">Todos os decks</option>
+                {decks.map((deck) => (
+                  <option key={deck.id} value={deck.id}>
+                    {deck.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          </div>
         </FormField>
 
         <FormField
@@ -456,6 +488,17 @@ export function TrainingPage({
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 min-w-0">
+                  <DeckSprites
+                    name={row.deckName}
+                    archetype={deckMap.get(row.deckId)?.archetype}
+                    size="sm"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="text-[10px] font-semibold text-slate-400 dark:text-slate-500"
+                  >
+                    vs
+                  </span>
                   <DeckSprites name={row.opponentArchetypeName} size="sm" />
                   <p className="font-medium text-slate-900 dark:text-slate-100 truncate">
                     {row.deckName} vs {row.opponentArchetypeName}
